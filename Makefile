@@ -8,8 +8,11 @@ run:
 build:
 	docker-compose up --build -d
 
+seed:
+	docker-compose exec -it postgres psql -U user -d postgres -c "\copy partman.device_data FROM '/var/test-data.csv' (FORMAT csv, DELIMITER E'\t', NULL '', HEADER true, QUOTE E'\b', ESCAPE E'\b')"
+
 reset-db:
-	docker-compose down -d --volumes
+	docker-compose down --volumes
 
 ## stop: Stop
 stop:

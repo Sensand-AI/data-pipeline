@@ -1,6 +1,6 @@
 import fs from "fs";
 
-const path = "UPDATE YOUR PATH HERE";
+const path = '/Users/zac/Desktop/nnnco/8CF9574000002CC8';
 
 // read all the files recursively in the path
 const readFiles = (dir, files = []) => {
@@ -29,7 +29,7 @@ const readFiles = (dir, files = []) => {
           property_id: "ec7b6f40-dbf9-42af-9a76-eef36931e1b5",
           device_id: namePartsBySlash[5],
           ts: new Date(...namePartsByHyphen.slice(4, 9)).toISOString(),
-          reading,
+          reading: `\b${reading}\b`,
         });
         readingIndex++;
       }
