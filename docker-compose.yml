@@ -1,0 +1,23 @@
+services:
+  postgres:
+    container_name: postgres
+    # command: postgres -c config_file=/etc/postgresql.conf
+    build:
+      context: .
+      dockerfile: Dockerfile
+    # image: postgres:latest
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=${POSTGRES_DB}
+      - POSTGRES_HOST_AUTH_METHOD=scram-sha-256
+      - POSTGRES_INITDB_ARGS=--auth-host=scram-sha-256
+    volumes:
+      - data_pipeline_postgres:/var/lib/postgresql/data
+      - ./postgres/postgresql.conf:/etc/postgresql.conf
+      - ./postgres/schema.sql:/docker-entrypoint-initdb.d/schema.sql
+    ports:
+      - ${POSTGRES_PORT}:5432
+    restart: always
+volumes:
+  data_pipeline_postgres:
