@@ -31,6 +31,6 @@ SELECT partman.create_parent(
     p_parent_table := 'partman.device_data'
     , p_control := 'ts'
     , p_interval := '1 day'
-    , p_premake := 2
+    , p_premake := 1
     , p_template_table := 'partman.device_data_template'
 );
