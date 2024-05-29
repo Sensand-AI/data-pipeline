@@ -13,9 +13,11 @@ export const handler: Handler = async (
   context: Context,
   callback: Callback,
 ) => {
-  const appContext = await NestFactory.createApplicationContext(AppModule);
+  const appContext = await NestFactory.createApplicationContext(AppModule, { bufferLogs: true });
   appContext.useLogger(appContext.get(PinoLogger));
 
   const eventService = appContext.get(EventService);
-  return eventService.process(event);
+  const result = eventService.process(event);
+  appContext.flushLogs();
+  return result;
 };
