@@ -4,13 +4,13 @@
 
 set -euo pipefail
 
-ENVIRONMENT=development
-IMAGE_NAME=data-pipeline_data-processing
-REPOSITORY=622020772926.dkr.ecr.us-east-1.amazonaws.com
+ENVIRONMENT=staging
+IMAGE_NAME=data-processing
+REPOSITORY=005168020145.dkr.ecr.us-east-1.amazonaws.com
 LAMBDA_PORT=9081
 PROXY_PORT=9080
 
-docker build -t $IMAGE_NAME:latest -f Dockerfile ../.. --platform linux/amd64
+docker build -t $IMAGE_NAME:latest -f Dockerfile ../ --platform linux/amd64
 
 run_proxy() {
     docker run -p $PROXY_PORT:8000 \
@@ -33,6 +33,16 @@ run_lambda() {
 if [[ $* == *--local* ]]
 then
     (trap 'kill 0' SIGINT; run_lambda & run_proxy)
+fi
+
+echo "We are using everything in $ENVIRONMENT environment."
+
+if [[ $* == *--push* ]]
+then
+    aws-vault exec senstag -- aws ecr get-login-password --region us-east-1 | \
+        docker login --username AWS --password-stdin $REPOSITORY
+    docker tag $IMAGE_NAME:latest $REPOSITORY/$IMAGE_NAME:latest
+    docker push $REPOSITORY/$IMAGE_NAME:latest
 fi
 
 if [[ $* == *--deploy* ]]

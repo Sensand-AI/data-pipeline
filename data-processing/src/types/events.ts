@@ -3,7 +3,7 @@ export enum EventDetailType {
 }
 
 export interface NNNCOReadyToProcessEventData {
-  // TODO: 
+  // TODO:
   // - Define the event data
   // - Probably use zod to define the schema
 }
