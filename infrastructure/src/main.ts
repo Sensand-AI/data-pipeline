@@ -1,23 +1,19 @@
-import { App, Stack, StackProps } from 'aws-cdk-lib';
-import { Construct } from 'constructs';
+import App from '@sensand/infrastructure/lib/app';
+import getConfig from '@sensand/infrastructure/lib/utils/getConfig';
+import { IngestionStage } from './stages/IngestionStage';
 
-export class MyStack extends Stack {
-  constructor(scope: Construct, id: string, props: StackProps = {}) {
-    super(scope, id, props);
+const config = getConfig();
+const app = App.getInstance();
 
-    // define resources here...
-  }
+if (config.environment === 'staging' || config.environment === 'production') {
+  new IngestionStage(app, 'Ingestion', {
+    environment: config.environment,
+    vpcId: config.vpcId,
+    env: {
+      account: config.account,
+      region: config.region,
+    },
+  });
 }
-
-// for development, use account/region from cdk cli
-const devEnv = {
-  account: process.env.CDK_DEFAULT_ACCOUNT,
-  region: process.env.CDK_DEFAULT_REGION,
-};
-
-const app = new App();
-
-new MyStack(app, 'infrastructure-dev', { env: devEnv });
-// new MyStack(app, 'infrastructure-prod', { env: prodEnv });
 
 app.synth();
