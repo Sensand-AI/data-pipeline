@@ -1,10 +1,10 @@
 import { AppConfig } from "@sensand/infrastructure/lib/utils/getConfig";
 import { Fn, Stage, StageProps } from "aws-cdk-lib";
 import { Construct } from "constructs";
-import { LambdaStack } from "../stacks/data-processing/LambdaStack";
+import { INGESTION_EVENT_BUS_ARN_OUTPUT_NAME } from "./IngestionStage";
 import DatadogApiKeySecretStack from "../stacks/data-processing/DatadogApiKeySecretStack";
 import EcrStack from "../stacks/data-processing/EcrStack";
-import { INGESTION_EVENT_BUS_ARN_OUTPUT_NAME } from "./IngestionStage";
+import { LambdaStack } from "../stacks/data-processing/LambdaStack";
 
 export const SERVICE_NAME = "data-processing";
 export const LAMBDA_FUNCTION_NAME = "DataProcessing";
@@ -14,7 +14,8 @@ export const ECR_REPOSITORY_ARN_OUTPUT_NAME =
 // NOTE: Currently we are dealing with only one event source/detail type
 // If we add multiple event sources or detail types, we can refactor this
 export const DATA_PROCESSING_EVENT_SOURCE = "NNNCo";
-export const DATA_PROCESSING_EVENT_SOURCE_DETAIL_TYPE = "data-processing.NNNCO.readyToProcess";
+export const DATA_PROCESSING_EVENT_SOURCE_DETAIL_TYPE =
+  "data-processing.NNNCO.readyToProcess";
 
 export interface ApplicationsStageProps extends StageProps {
   environment: AppConfig["environment"];

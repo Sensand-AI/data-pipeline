@@ -1,12 +1,12 @@
-import { Architecture, DockerImageCode } from "aws-cdk-lib/aws-lambda";
-import { Duration, Stack, StackProps } from "aws-cdk-lib";
-import { Construct } from "constructs";
 import { LambdaFunctionWithContainer } from "@sensand/infrastructure/lib/resources/aws/compute/lambda";
-import { PolicyDocument, PolicyStatement } from "aws-cdk-lib/aws-iam";
+import { Duration, Stack, StackProps } from "aws-cdk-lib";
 import { Repository } from "aws-cdk-lib/aws-ecr";
 import { EventBus, Rule } from "aws-cdk-lib/aws-events";
 import * as targets from "aws-cdk-lib/aws-events-targets";
+import { PolicyDocument, PolicyStatement } from "aws-cdk-lib/aws-iam";
+import { Architecture, DockerImageCode } from "aws-cdk-lib/aws-lambda";
 import { Queue } from "aws-cdk-lib/aws-sqs";
+import { Construct } from "constructs";
 
 interface LambdaStackProps extends StackProps {
   environment: string;

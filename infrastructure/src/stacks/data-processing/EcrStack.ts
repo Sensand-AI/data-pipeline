@@ -23,7 +23,7 @@ export default class EcrStack extends Stack {
     });
 
     this.outputs.push(
-      new CfnOutput(this, props.repositoryArnOutputName.replace(/:/gi, '-'), {
+      new CfnOutput(this, props.repositoryArnOutputName.replace(/:/gi, "-"), {
         value: this.repository.repositoryArn,
         exportName: props.repositoryArnOutputName,
       }),

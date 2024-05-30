@@ -1,7 +1,7 @@
+import { KeyValue } from "@sensand/infrastructure/lib/resources/aws/compute/ecs";
+import Secret from "@sensand/infrastructure/lib/resources/aws/store/secret";
 import { Stack, StackProps } from "aws-cdk-lib";
 import { Construct } from "constructs";
-import Secret from "@sensand/infrastructure/lib/resources/aws/store/secret";
-import { KeyValue } from "@sensand/infrastructure/lib/resources/aws/compute/ecs";
 import _ from "lodash";
 
 function secretPascalCase(secret: string) {

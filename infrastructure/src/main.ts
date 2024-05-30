@@ -1,13 +1,13 @@
-import App from '@sensand/infrastructure/lib/app';
-import getConfig from '@sensand/infrastructure/lib/utils/getConfig';
-import { IngestionStage } from './stages/IngestionStage';
+import App from "@sensand/infrastructure/lib/app";
+import getConfig from "@sensand/infrastructure/lib/utils/getConfig";
 import { DataProcessingStage } from "./stages/DataProcessingStage";
+import { IngestionStage } from "./stages/IngestionStage";
 
 const config = getConfig();
 const app = App.getInstance();
 
-if (config.environment === 'staging' || config.environment === 'production') {
-  new IngestionStage(app, 'Ingestion', {
+if (config.environment === "staging" || config.environment === "production") {
+  new IngestionStage(app, "Ingestion", {
     environment: config.environment,
     vpcId: config.vpcId,
     env: {

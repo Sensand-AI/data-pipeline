@@ -22,4 +22,3 @@ export default class EventBusStack extends Stack {
     });
   }
 }
-
