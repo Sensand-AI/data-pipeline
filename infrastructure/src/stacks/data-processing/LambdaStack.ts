@@ -119,9 +119,9 @@ export class LambdaStack extends Stack {
 
     rule.addTarget(
       new targets.LambdaFunction(fn, {
-        deadLetterQueue: queue, // Optional: add a dead letter queue
-        maxEventAge: Duration.hours(2), // Optional: set the maxEventAge retry policy
-        retryAttempts: 2, // Optional: set the max number of retry attempts
+        deadLetterQueue: queue,
+        maxEventAge: Duration.hours(2),
+        retryAttempts: 5,
       }),
     );
   }
