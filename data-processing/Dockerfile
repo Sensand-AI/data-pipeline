@@ -1,33 +1,35 @@
-FROM --platform=linux/amd64 node:20-bullseye-slim AS builder
+FROM --platform=linux/amd64 public.ecr.aws/lambda/nodejs:20 AS base
 
-USER node
+FROM base AS builder
 
-WORKDIR /home/node/data-pipeline
+WORKDIR ${LAMBDA_TASK_ROOT}
 
-COPY --chown=node:node data-processing/ ./data-processing/
+# Copy package.json and package-lock.json to download dependencies
+COPY package*.json ./
+RUN npm install
+# Copy the rest of the working directory contents into the container
+COPY / ./
 
-WORKDIR /home/node/data-pipeline/data-processing
-
-RUN cat package.json
-RUN npm ci --no-audit --progress=false
 RUN npm run build
-RUN npm prune --production
 
-FROM public.ecr.aws/lambda/nodejs:20
+FROM base AS layers
+
+WORKDIR ${LAMBDA_TASK_ROOT}
+
+# Copy package.json and package-lock.json to download dependencies
+COPY package*.json ./
+# Install NPM dependencies for function
+RUN npm install --production
+
+FROM base AS runner
+
+WORKDIR ${LAMBDA_TASK_ROOT}
 
 # Ref: https://docs.datadoghq.com/serverless/aws_lambda/installation/nodejs/?tab=containerimage
 COPY --from=public.ecr.aws/datadog/lambda-extension:latest /opt/extensions/ /opt/extensions
 
-ARG FUNCTION_DIR="/var/task"
-RUN mkdir -p ${FUNCTION_DIR}
-WORKDIR ${FUNCTION_DIR}
-
-COPY --from=builder /home/node/data-pipeline/data-processing/package.json ./package.json
-COPY --from=builder /home/node/data-pipeline/data-processing/package-lock.json ./package-lock.json
-COPY --from=builder /home/node/data-pipeline/data-processing/node_modules/ ./node_modules/
-COPY --from=builder /home/node/data-pipeline/data-processing/dist ./dist
-
-RUN npm ci
+COPY --from=builder ${LAMBDA_TASK_ROOT}/dist .
+COPY --from=layers ${LAMBDA_TASK_ROOT}/node_modules ./node_modules
 
 # Ref: https://docs.datadoghq.com/serverless/aws_lambda/installation/nodejs/?tab=containerimage
 ENV DD_LAMBDA_HANDLER="dist/main.handler"

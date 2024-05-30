@@ -5,7 +5,7 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { Callback, Context, Handler } from 'aws-lambda';
 import { EventService } from './event/event.service';
-import { PinoLogger } from 'nestjs-pino';
+import { Logger } from 'nestjs-pino';
 
 // https://docs.nestjs.com/faq/serverless#using-standalone-application-feature
 export const handler: Handler = async (
@@ -14,7 +14,7 @@ export const handler: Handler = async (
   callback: Callback,
 ) => {
   const appContext = await NestFactory.createApplicationContext(AppModule, { bufferLogs: true });
-  appContext.useLogger(appContext.get(PinoLogger));
+  appContext.useLogger(appContext.get(Logger));
 
   const eventService = appContext.get(EventService);
   const result = eventService.process(event);

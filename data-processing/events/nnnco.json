@@ -1,0 +1,13 @@
+{
+  "version": "0",
+  "id": "bd3c8258-8d30-007c-2562-64715b2d0ea8",
+  "detail-type": "iot.nnnco.${deviceId}",
+  "source": "iot.nnnco",
+  "account": "",
+  "time": "2024-05-29T16:00:10Z",
+  "region": "us-east-1",
+  "resources": [],
+  "detail": {
+    "data": "not sure"
+  }
+}

@@ -1,9 +1,9 @@
-import { DockerImageCode } from "aws-cdk-lib/aws-lambda";
+import { Architecture, DockerImageCode } from "aws-cdk-lib/aws-lambda";
 import { Duration, Stack, StackProps } from "aws-cdk-lib";
-import { Repository } from "aws-cdk-lib/aws-ecr";
 import { Construct } from "constructs";
 import { LambdaFunctionWithContainer } from "@sensand/infrastructure/lib/resources/aws/compute/lambda";
 import { PolicyDocument, PolicyStatement } from "aws-cdk-lib/aws-iam";
+import { Repository } from "aws-cdk-lib/aws-ecr";
 
 interface LambdaStackProps extends StackProps {
   environment: string;
@@ -14,10 +14,10 @@ interface LambdaStackProps extends StackProps {
   ecrRepository: {
     repositoryName: string;
     repositoryArn: string;
+    imageTag: string;
   };
 }
 
-// TODO: Add support for tag
 export class LambdaStack extends Stack {
   constructor(scope: Construct, id: string, props: LambdaStackProps) {
     super(scope, id, props);
@@ -41,7 +41,10 @@ export class LambdaStack extends Stack {
       `${id}LambdaFunction`,
       {
         functionName,
-        code: DockerImageCode.fromEcr(ecrRepo),
+        code: DockerImageCode.fromEcr(ecrRepo, {
+          tagOrDigest: ecrRepository.imageTag,
+        }),
+        architecture: Architecture.X86_64,
         memorySize: 1024,
         timeout: Duration.seconds(10),
         inlinePolicy: {
