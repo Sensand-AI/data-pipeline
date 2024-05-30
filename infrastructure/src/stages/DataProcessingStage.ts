@@ -4,10 +4,17 @@ import { Construct } from "constructs";
 import { LambdaStack } from "../stacks/data-processing/LambdaStack";
 import DatadogApiKeySecretStack from "../stacks/data-processing/DatadogApiKeySecretStack";
 import EcrStack from "../stacks/data-processing/EcrStack";
+import { INGESTION_EVENT_BUS_ARN_OUTPUT_NAME } from "./IngestionStage";
 
 export const SERVICE_NAME = "data-processing";
 export const LAMBDA_FUNCTION_NAME = "DataProcessing";
-export const ECR_REPOSITORY_ARN_OUTPUT_NAME = "DataProcessing:Ecr:RepositoryArn";
+export const ECR_REPOSITORY_ARN_OUTPUT_NAME =
+  "DataProcessing:Ecr:RepositoryArn";
+
+// NOTE: Currently we are dealing with only one event source/detail type
+// If we add multiple event sources or detail types, we can refactor this
+export const DATA_PROCESSING_EVENT_SOURCE = "NNNCo";
+export const DATA_PROCESSING_EVENT_SOURCE_DETAIL_TYPE = "data-processing.NNNCO.readyToProcess";
 
 export interface ApplicationsStageProps extends StageProps {
   environment: AppConfig["environment"];
@@ -26,22 +33,36 @@ export class DataProcessingStage extends Stage {
       env: this.getEnvProps(props),
     });
 
-    const datadogApiKeySecret = new DatadogApiKeySecretStack(this, "DatadogApiKeySecretStack", {
+    const datadogApiKeySecret = new DatadogApiKeySecretStack(
+      this,
+      "DatadogApiKeySecretStack",
+      {
         secretPrefix: "data-processing",
         secretName: "datadog_api_key",
         tags: this.getTags(props.environment),
-    });
+      },
+    );
 
     new LambdaStack(this, "LambdaStack", {
       environment: props.environment,
       functionName: "DataProcessing",
       serviceName: SERVICE_NAME,
       datadogApiKeySecretArn: datadogApiKeySecret.apiKeySecret.secret.secretArn,
-      datadogApiKeySecretKeyArn: datadogApiKeySecret.apiKeySecret.secretsCustomerManagedKey.key.keyArn,
+      datadogApiKeySecretKeyArn:
+        datadogApiKeySecret.apiKeySecret.secretsCustomerManagedKey.key.keyArn,
       ecrRepository: {
         repositoryName: SERVICE_NAME,
         repositoryArn: Fn.importValue(ECR_REPOSITORY_ARN_OUTPUT_NAME),
         imageTag: process.env.IMAGE_TAG || "latest",
+      },
+      eventSource: {
+        eventBus: {
+          arn: Fn.importValue(INGESTION_EVENT_BUS_ARN_OUTPUT_NAME),
+        },
+        pattern: {
+          source: [DATA_PROCESSING_EVENT_SOURCE],
+          detailType: [DATA_PROCESSING_EVENT_SOURCE_DETAIL_TYPE],
+        },
       },
       tags: this.getTags(props.environment),
       env: this.getEnvProps(props),
