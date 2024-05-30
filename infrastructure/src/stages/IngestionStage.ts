@@ -3,13 +3,15 @@ import { Stage, StageProps } from 'aws-cdk-lib';
 import { Construct } from 'constructs';
 import EventBusStack from '../stacks/ingestion/EventBusStack';
 
+export const INGESTION_EVENT_BUS_NAME = 'data-ingestion-event-bus';
+export const INGESTION_EVENT_BUS_ARN_OUTPUT_NAME = 'IngestionEventBusArn';
+export const SERVICE_NAME = 'ingestion';
+
 export interface IngestionStageProps extends StageProps {
   environment: AppConfig['environment'];
   vpcId: AppConfig['vpcId'];
   readonly env: { account: string; region: string };
 }
-
-export const SERVICE_NAME = 'ingestion';
 
 export class IngestionStage extends Stage {
   constructor(scope: Construct, id: string, props: IngestionStageProps) {

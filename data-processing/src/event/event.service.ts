@@ -12,6 +12,6 @@ export class EventService {
    * @param event
    */
   public async process(event: EventBridgeEvent) {
-    this.logger.log(`Event: ${JSON.stringify(event)}`);
+    this.logger.log(event);
   }
 }

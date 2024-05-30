@@ -4,6 +4,9 @@ import { Construct } from "constructs";
 import { LambdaFunctionWithContainer } from "@sensand/infrastructure/lib/resources/aws/compute/lambda";
 import { PolicyDocument, PolicyStatement } from "aws-cdk-lib/aws-iam";
 import { Repository } from "aws-cdk-lib/aws-ecr";
+import { EventBus, Rule } from "aws-cdk-lib/aws-events";
+import * as targets from "aws-cdk-lib/aws-events-targets";
+import { Queue } from "aws-cdk-lib/aws-sqs";
 
 interface LambdaStackProps extends StackProps {
   environment: string;
@@ -15,6 +18,15 @@ interface LambdaStackProps extends StackProps {
     repositoryName: string;
     repositoryArn: string;
     imageTag: string;
+  };
+  eventSource: {
+    eventBus: {
+      arn: string;
+    };
+    pattern: {
+      source: string[];
+      detailType: string[];
+    };
   };
 }
 
@@ -85,5 +97,32 @@ export class LambdaStack extends Stack {
     } else {
       lambda.addEnvironment("DD_LOG_LEVEL", "ERROR");
     }
+
+    this.addEventSource(props.eventSource, lambda);
+  }
+
+  private addEventSource(
+    {
+      pattern,
+      eventBus: { arn: eventBusArn },
+    }: LambdaStackProps["eventSource"],
+    fn: LambdaFunctionWithContainer,
+  ) {
+    const eventBus = EventBus.fromEventBusArn(this, "EventBus", eventBusArn);
+
+    const rule = new Rule(this, "DataProcessingRule", {
+      eventPattern: pattern,
+      eventBus: eventBus,
+    });
+
+    const queue = new Queue(this, "DataProcessingDeadLetterQueue");
+
+    rule.addTarget(
+      new targets.LambdaFunction(fn, {
+        deadLetterQueue: queue, // Optional: add a dead letter queue
+        maxEventAge: Duration.hours(2), // Optional: set the maxEventAge retry policy
+        retryAttempts: 2, // Optional: set the max number of retry attempts
+      }),
+    );
   }
 }
