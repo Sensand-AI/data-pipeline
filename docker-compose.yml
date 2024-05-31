@@ -31,5 +31,14 @@ services:
       - POSTGRES_DB=${POSTGRES_DB}
       - POSTGRES_PORT=5432
       - POSTGRES_HOST=postgres
+  data-processing:
+    platform: linux/amd64
+    container_name: data-processing
+    build:
+      context: ./data-processing
+      dockerfile: Dockerfile
+    ports:
+      - ${DATA_PROCESSING_PORT}:8080
+
 volumes:
   data_pipeline_postgres:
