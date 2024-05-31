@@ -1,15 +1,18 @@
-import { Injectable, Logger } from '@nestjs/common';
-import { EventBridgeEvent } from '../types/eventbridge';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import Ajv from 'ajv';
+import { K } from 'src/lib/database/db';
+import { EventBridgeEvent } from '../types/eventbridge';
 import NNNCoSchema from '../schema/nnnco.schema.json';
 
 const ajv = new Ajv({ allErrors: true });
+const workspaceId = '5ccdb372-dda1-4a8b-a68b-65eee397d00d';
+const propertyId = 'ec7b6f40-dbf9-42af-9a76-eef36931e1b5';
 
 @Injectable()
 export class EventService {
   private readonly logger = new Logger(EventService.name);
 
-  constructor() {}
+  constructor(@Inject('kysely') private k: K) {}
 
   /**
    * Processes an event from AWS EventBridge
@@ -21,7 +24,17 @@ export class EventService {
       event['detail-type'] === 'data-processing.NNNCO.readyToProcess'
     ) {
       this.validateEventNNNCo(event);
-      // TODO: Write to DB
+      await this.k
+        .insertInto('partman.device_data')
+        .values({
+          workspace_id: workspaceId,
+          property_id: propertyId,
+          device_id: event.detail.deviceId,
+          ts: new Date(event.detail.ts),
+          reading: JSON.stringify(event.detail.readingList),
+        })
+        .returningAll()
+        .execute();
     } else {
       // Based on event bus rules, we should never get here
       throw new Error(
@@ -45,6 +58,7 @@ export class EventService {
         payload: event.detail,
         errors: validate.errors,
       });
+      throw new Error('Invalid event');
     }
   }
 }
