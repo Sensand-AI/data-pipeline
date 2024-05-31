@@ -2,7 +2,6 @@ import { AppConfig } from "@sensand/infrastructure/lib/utils/getConfig";
 import { Stage, StageProps } from "aws-cdk-lib";
 import { Construct } from "constructs";
 import RdsStack from "../stacks/storage/RdsStack";
-import { Vpc } from "aws-cdk-lib/aws-ec2";
 
 export const SERVICE_NAME = "storage";
 
@@ -16,14 +15,8 @@ export class StorageStage extends Stage {
   constructor(scope: Construct, id: string, props: StorageStageProps) {
     super(scope, id, props);
 
-    // create a new vpc or use existing?
-
-    const apiVpc = Vpc.fromLookup(this, 'ApiVpc', {
-        vpcId: props.vpcId,
-      });
-
     new RdsStack(this, "DataPipelineRdsStack", {
-      vpc: apiVpc as Vpc,
+      vpcId: props.vpcId,
       securityGroupIds: [],
       tags: undefined,
     });

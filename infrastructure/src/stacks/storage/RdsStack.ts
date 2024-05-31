@@ -5,7 +5,7 @@ import { Construct } from "constructs";
 import { Stack } from "aws-cdk-lib";
 
 interface RdsStackProps {
-  vpc: Vpc;
+  vpcId: string;
   securityGroupIds: string[];
   tags: KeyValue | undefined;
   buildkiteRoleArn?: string;
@@ -18,9 +18,13 @@ export default class RdsStack extends Stack implements IConnectable {
   constructor(scope: Construct, id: string, props: RdsStackProps) {
     super(scope, id, props);
 
+    const apiVpc = Vpc.fromLookup(this, "ApiVpc", {
+      vpcId: props.vpcId,
+    });
+
     this.resource = new Rds(this, `${id}Rds`, {
-      vpc: props.vpc,
-      defaultDatabaseName: 'DataPipeline',
+      vpc: apiVpc as Vpc,
+      defaultDatabaseName: "DataPipeline",
       tags: props.tags || {},
       securityGroupIds: props.securityGroupIds,
       buildkiteRoleArn: props.buildkiteRoleArn,
