@@ -17,12 +17,16 @@ load-test:
 reset-db:
 	docker-compose down --volumes
 
+## data-processing-lambda: Runs data processing lambda
+data-processing-lambda:
+	docker-compose up data-processing --build -d
+
 ## stop: Stop
 stop:
 	docker-compose stop
 
 ## help: Show a list of commands
-help : Makefile
+help: Makefile
 	@echo "Usage:"
 	@echo "  make [command]"
 	@echo ""
