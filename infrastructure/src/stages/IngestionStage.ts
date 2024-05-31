@@ -10,7 +10,6 @@ export const SERVICE_NAME = "ingestion";
 
 export interface IngestionStageProps extends StageProps {
   environment: AppConfig["environment"];
-  vpcId: AppConfig["vpcId"];
   readonly env: { account: string; region: string };
 }
 
