@@ -18,7 +18,7 @@ export class StorageStage extends Stage {
     new RdsStack(this, "DataPipelineRdsStack", {
       vpcId: props.vpcId,
       securityGroupIds: [],
-      tags: undefined,
+      tags: this.getTags(props.environment),
     });
   }
 
