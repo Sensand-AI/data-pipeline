@@ -1,8 +1,8 @@
 import { KeyValue } from "@sensand/infrastructure/lib/resources/aws/compute/ecs";
 import Rds from "@sensand/infrastructure/lib/resources/aws/store/rds";
+import { Stack } from "aws-cdk-lib";
 import { Connections, IConnectable, Vpc } from "aws-cdk-lib/aws-ec2";
 import { Construct } from "constructs";
-import { Stack } from "aws-cdk-lib";
 
 interface RdsStackProps {
   vpcId: string;
