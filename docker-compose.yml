@@ -20,6 +20,22 @@ services:
     ports:
       - ${POSTGRES_PORT}:5432
     restart: always
+  ama-lambda:
+    container_name: ama-lambda
+    build:
+      context: ./lambdas/ama
+      dockerfile: ama.Dockerfile
+    entrypoint: /usr/local/bin/aws-lambda-rie
+    command: /var/lang/bin/python -m awslambdaric app.lambda_function.lambda_handler
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=${POSTGRES_DB}
+      - POSTGRES_PORT=5432
+      - POSTGRES_HOST=postgres
+      - AWS_LAMBDA_FUNCTION_MEMORY_SIZE=1024
+    ports:
+      - 9200:8080
   load-test:
     container_name: load-test
     build:

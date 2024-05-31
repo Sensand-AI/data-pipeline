@@ -1,0 +1,5 @@
+ddtrace==2.8.4 # Datadog tracing library
+boto3==1.34.107  # Amazon Web Services (AWS) SDK for Python
+psycopg2-binary==2.9.9  # PostgreSQL adapter for Python
+awslambdaric==2.0.11	# AWS Lambda Python runtime interface client (RIC) for Python
+jsonschema==4.22.0  # JSON Schema validation for Python
