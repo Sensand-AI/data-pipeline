@@ -33,6 +33,7 @@ services:
       - POSTGRES_DB=${POSTGRES_DB}
       - POSTGRES_PORT=5432
       - POSTGRES_HOST=postgres
+      - DD_AGENT_HOST=host.docker.internal
       - AWS_LAMBDA_FUNCTION_MEMORY_SIZE=1024
     ports:
       - 9200:8080
@@ -47,5 +48,21 @@ services:
       - POSTGRES_DB=${POSTGRES_DB}
       - POSTGRES_PORT=5432
       - POSTGRES_HOST=postgres
+  datadog-agent:
+    cgroup: host
+    image: datadog/agent:7
+    environment:
+      DD_API_KEY: ${DD_API_KEY}
+      DD_APM_ENABLED: ${DD_APM_ENABLED}
+      DD_SITE: ${DD_SITE}
+      DD_APM_NON_LOCAL_TRAFFIC: true
+      DD_DOGSTATSD_NON_LOCAL_TRAFFIC: true
+      DD_LOGS_ENABLED: true
+      DD_LOGS_CONFIG_DOCKER_CONTAINER_USE_FILE: true
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /proc/:/host/proc/:ro
+      - /var/lib/docker/containers:/var/lib/docker/containers:ro
+      - /opt/datadog-agent/run:/opt/datadog-agent/run:rw
 volumes:
   data_pipeline_postgres:

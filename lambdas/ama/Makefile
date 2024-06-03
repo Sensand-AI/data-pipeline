@@ -36,12 +36,12 @@ run-local:
 		/var/lang/bin/python -m awslambdaric app.lambda_function.lambda_handler
 
 ## test-local: Test the Lambda function locally
-invoke-list:
+invoke-get-devices:
 	curl -XPOST "http://localhost:$(LOCAL_PORT)/2015-03-31/functions/function/invocations" \
 	-H "Accept: application/json" -H "Content-type: application/json" \
 	-d '{ \
-		"source": "devices", \
-		"action":  "list" \
+		"query": "get-devices", \
+		"parameters":  { "propertyId": "865fb3ba-7dd8-401e-b11a-a80bc95dfedd" } \
 	}'
 
 ## help: Show a list of commands

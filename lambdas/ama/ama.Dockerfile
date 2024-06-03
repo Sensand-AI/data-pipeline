@@ -1,5 +1,3 @@
-# FROM ghcr.io/lambgeo/lambda-gdal:3.6 as gdal
-
 FROM public.ecr.aws/lambda/python:3.10
 
 ARG \
@@ -14,6 +12,8 @@ ENV \
     AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY} \
     AWS_SESSION_TOKEN=${AWS_SESSION_TOKEN}
 
+COPY --from=public.ecr.aws/datadog/lambda-extension:latest /opt/extensions/ /opt/extensions
+
 # Copy requirements.txt
 COPY requirements.txt ${LAMBDA_TASK_ROOT}
 
@@ -23,5 +23,8 @@ RUN pip install --no-cache-dir -r ${LAMBDA_TASK_ROOT}/requirements.txt
 # Copy function code
 COPY app/ ${LAMBDA_TASK_ROOT}/app
 
-# Set the CMD to your handler (could also be done as a parameter override outside of the Dockerfile)
-CMD [ "app.lambda_function.lambda_handler" ]
+ENV DD_LAMBDA_HANDLER="app.lambda_function.lambda_handler"
+# Some datadog specific environment variables
+ENV DD_SERVICE="ama-lambda"
+
+CMD ["datadog_lambda.handler.handler"]
