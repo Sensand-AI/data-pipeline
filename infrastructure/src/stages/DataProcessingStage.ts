@@ -1,0 +1,88 @@
+import { AppConfig } from "@sensand/infrastructure/lib/utils/getConfig";
+import { Fn, Stage, StageProps } from "aws-cdk-lib";
+import { Construct } from "constructs";
+import { INGESTION_EVENT_BUS_ARN_OUTPUT_NAME } from "./IngestionStage";
+import DatadogApiKeySecretStack from "../stacks/data-processing/DatadogApiKeySecretStack";
+import EcrStack from "../stacks/data-processing/EcrStack";
+import { LambdaStack } from "../stacks/data-processing/LambdaStack";
+
+export const SERVICE_NAME = "data-processing";
+export const LAMBDA_FUNCTION_NAME = "DataProcessing";
+export const ECR_REPOSITORY_ARN_OUTPUT_NAME =
+  "DataProcessing:Ecr:RepositoryArn";
+
+// NOTE: Currently we are dealing with only one event source/detail type
+// If we add multiple event sources or detail types, we can refactor this
+export const DATA_PROCESSING_EVENT_SOURCE = "NNNCo";
+export const DATA_PROCESSING_EVENT_SOURCE_DETAIL_TYPE =
+  "data-processing.NNNCO.readyToProcess";
+
+export interface ApplicationsStageProps extends StageProps {
+  environment: AppConfig["environment"];
+  readonly env: { account: string; region: string };
+}
+
+export class DataProcessingStage extends Stage {
+  constructor(scope: Construct, id: string, props: ApplicationsStageProps) {
+    super(scope, id, props);
+
+    new EcrStack(this, "EcrStack", {
+      buildkiteRoleArn: Fn.importValue("BuildkiteRoleArn"),
+      repositoryName: SERVICE_NAME,
+      repositoryArnOutputName: ECR_REPOSITORY_ARN_OUTPUT_NAME,
+      tags: this.getTags(props.environment),
+      env: this.getEnvProps(props),
+    });
+
+    const datadogApiKeySecret = new DatadogApiKeySecretStack(
+      this,
+      "DatadogApiKeySecretStack",
+      {
+        secretPrefix: "data-processing",
+        secretName: "datadog_api_key",
+        tags: this.getTags(props.environment),
+      },
+    );
+
+    new LambdaStack(this, "LambdaStack", {
+      environment: props.environment,
+      functionName: "DataProcessing",
+      serviceName: SERVICE_NAME,
+      datadogApiKeySecretArn: datadogApiKeySecret.apiKeySecret.secret.secretArn,
+      datadogApiKeySecretKeyArn:
+        datadogApiKeySecret.apiKeySecret.secretsCustomerManagedKey.key.keyArn,
+      ecrRepository: {
+        repositoryName: SERVICE_NAME,
+        repositoryArn: Fn.importValue(ECR_REPOSITORY_ARN_OUTPUT_NAME),
+        imageTag: process.env.IMAGE_TAG || "latest",
+      },
+      eventSource: {
+        eventBus: {
+          arn: Fn.importValue(INGESTION_EVENT_BUS_ARN_OUTPUT_NAME),
+        },
+        pattern: {
+          source: [DATA_PROCESSING_EVENT_SOURCE],
+          detailType: [DATA_PROCESSING_EVENT_SOURCE_DETAIL_TYPE],
+        },
+      },
+      tags: this.getTags(props.environment),
+      env: this.getEnvProps(props),
+    });
+  }
+
+  getEnvProps(props: ApplicationsStageProps) {
+    return {
+      account: props.env.account,
+      region: props.env.region,
+      environment: props.environment,
+    };
+  }
+
+  getTags(environment: AppConfig["environment"]) {
+    return {
+      "sensand:costAllocation:environment": environment,
+      "sensand:costAllocation:service": SERVICE_NAME,
+      "sensand:costAllocation:owner": "Engineering",
+    };
+  }
+}

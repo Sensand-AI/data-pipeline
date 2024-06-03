@@ -64,5 +64,14 @@ services:
       - /proc/:/host/proc/:ro
       - /var/lib/docker/containers:/var/lib/docker/containers:ro
       - /opt/datadog-agent/run:/opt/datadog-agent/run:rw
+  data-processing:
+    platform: linux/amd64
+    container_name: data-processing
+    build:
+      context: ./data-processing
+      dockerfile: Dockerfile
+    ports:
+      - ${DATA_PROCESSING_PORT}:8080
+
 volumes:
   data_pipeline_postgres:
