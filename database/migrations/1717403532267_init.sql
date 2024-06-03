@@ -30,4 +30,7 @@ SELECT partman.create_parent(
     , p_template_table := 'partman.device_data_template'
 );
 
+
+
+
 -- Down Migration

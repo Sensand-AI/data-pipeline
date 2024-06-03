@@ -1,20 +1,19 @@
 import { KeyValue } from "@sensand/infrastructure/lib/resources/aws/compute/ecs";
 import Rds from "@sensand/infrastructure/lib/resources/aws/store/rds";
 import { Stack } from "aws-cdk-lib";
-import { Connections, IConnectable, Vpc } from "aws-cdk-lib/aws-ec2";
 import { Construct } from "constructs";
+import { MigratorCustomResource } from "../../contructs/storage/migrator-custom-resource";
+import { Port, Vpc } from "aws-cdk-lib/aws-ec2";
 
 interface RdsStackProps {
   vpcId: string;
   securityGroupIds: string[];
   tags: KeyValue | undefined;
+  databaseCodePath: string;
   buildkiteRoleArn?: string;
 }
 
-export default class RdsStack extends Stack implements IConnectable {
-  private readonly resource: Rds;
-  public connections: Connections;
-
+export default class RdsStack extends Stack {
   constructor(scope: Construct, id: string, props: RdsStackProps) {
     super(scope, id, props);
 
@@ -22,7 +21,7 @@ export default class RdsStack extends Stack implements IConnectable {
       vpcId: props.vpcId,
     });
 
-    this.resource = new Rds(this, `${id}Rds`, {
+    const rds = new Rds(this, `${id}Rds`, {
       vpc: apiVpc as Vpc,
       defaultDatabaseName: "DataPipeline",
       tags: props.tags || {},
@@ -30,6 +29,22 @@ export default class RdsStack extends Stack implements IConnectable {
       buildkiteRoleArn: props.buildkiteRoleArn,
     });
 
-    this.connections = this.resource.connections;
+    const migrator = new MigratorCustomResource(
+      this,
+      "MigratorCustomResource",
+      {
+        vpc: apiVpc,
+        proxy: rds.proxy,
+        dbSecret: rds.secret,
+        applicationName: "DataPipeline",
+        databaseCodePath: props.databaseCodePath,
+      },
+    );
+
+    rds.connections.allowFrom(
+      migrator,
+      Port.tcp(5432),
+      "Allow connection from migrator lambda",
+    );
   }
 }
