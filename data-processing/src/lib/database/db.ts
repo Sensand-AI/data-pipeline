@@ -35,7 +35,7 @@ export const db = new Kysely<Database>({
                 rejectUnauthorized: true,
               },
         max: 10,
-        // idleTimeoutMillis: 0,
+        idleTimeoutMillis: 0,
         connectionTimeoutMillis: 40_000,
       };
 
