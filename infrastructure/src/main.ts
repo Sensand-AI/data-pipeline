@@ -29,6 +29,7 @@ if (config.environment === "staging" || config.environment === "production") {
   new StorageStage(app, "Storage", {
     environment: config.environment,
     vpcId: config.vpcId,
+
     env: {
       account: config.account,
       region: config.region,

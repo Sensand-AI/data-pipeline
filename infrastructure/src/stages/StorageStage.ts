@@ -2,8 +2,10 @@ import { AppConfig } from "@sensand/infrastructure/lib/utils/getConfig";
 import { Stage, StageProps } from "aws-cdk-lib";
 import { Construct } from "constructs";
 import RdsStack from "../stacks/storage/RdsStack";
+import path from "path";
 
 export const SERVICE_NAME = "storage";
+const DATBASE_CODE_PATH = path.join(__dirname, "..", "..", "..", "database");
 
 export interface StorageStageProps extends StageProps {
   environment: AppConfig["environment"];
@@ -18,6 +20,7 @@ export class StorageStage extends Stage {
     new RdsStack(this, "DataPipelineRdsStack", {
       vpcId: props.vpcId,
       securityGroupIds: [],
+      databaseCodePath: DATBASE_CODE_PATH,
       tags: this.getTags(props.environment),
     });
   }

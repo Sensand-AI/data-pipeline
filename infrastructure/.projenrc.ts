@@ -9,7 +9,7 @@ const project = new awscdk.AwsCdkTypeScriptApp({
   minNodeVersion: "20.13.1",
   github: false,
   packageManager: NodePackageManager.NPM,
-  deps: ["@sensand/infrastructure@0.1.31", "lodash"],
+  deps: ["@sensand/infrastructure@0.1.32", "lodash"],
   description: "Infrastructure as Code for data-pipeline",
   devDeps: ["@types/lodash"],
   packageName: "infrastructure",
