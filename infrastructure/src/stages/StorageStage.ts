@@ -6,6 +6,10 @@ import path from "path";
 
 export const SERVICE_NAME = "storage";
 const DATBASE_CODE_PATH = path.join(__dirname, "..", "..", "..", "database");
+export const STORAGE_DATABASE_SECRET_ARN_OUTPUT_NAME = "DataPipelineDatabaseSecretArn";
+export const STORAGE_DATABASE_SECRET_NAME_OUTPUT_NAME = "DataPipelineDatabaseSecretName";
+export const STORAGE_DATABASE_SECRET_KEY_ARN_OUTPUT_NAME = "DataPipelineDatabaseSecretKeyArn";
+export const STORAGE_DATABASE_PROXY_ENDPOINT_OUTPUT_NAME = "DataPipelineDatabaseProxyEndpoint";
 
 export interface StorageStageProps extends StageProps {
   environment: AppConfig["environment"];

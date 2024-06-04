@@ -1,5 +1,5 @@
 export interface Database {
-  ['partman.device_data']: DeviceDataTable
+  ["partman.device_data"]: DeviceDataTable;
 }
 
 export interface DeviceDataTable {

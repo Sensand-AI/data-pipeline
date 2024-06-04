@@ -5,6 +5,7 @@ import { INGESTION_EVENT_BUS_ARN_OUTPUT_NAME } from "./IngestionStage";
 import DatadogApiKeySecretStack from "../stacks/data-processing/DatadogApiKeySecretStack";
 import EcrStack from "../stacks/data-processing/EcrStack";
 import { LambdaStack } from "../stacks/data-processing/LambdaStack";
+import { STORAGE_DATABASE_PROXY_ENDPOINT_OUTPUT_NAME, STORAGE_DATABASE_SECRET_ARN_OUTPUT_NAME, STORAGE_DATABASE_SECRET_KEY_ARN_OUTPUT_NAME, STORAGE_DATABASE_SECRET_NAME_OUTPUT_NAME } from "./StorageStage";
 
 export const SERVICE_NAME = "data-processing";
 export const LAMBDA_FUNCTION_NAME = "DataProcessing";
@@ -19,6 +20,7 @@ export const DATA_PROCESSING_EVENT_SOURCE_DETAIL_TYPE =
 
 export interface ApplicationsStageProps extends StageProps {
   environment: AppConfig["environment"];
+  vpcId: AppConfig["vpcId"];
   readonly env: { account: string; region: string };
 }
 
@@ -45,6 +47,7 @@ export class DataProcessingStage extends Stage {
     );
 
     new LambdaStack(this, "LambdaStack", {
+      vpcId: props.vpcId,
       environment: props.environment,
       functionName: "DataProcessing",
       serviceName: SERVICE_NAME,
@@ -66,10 +69,10 @@ export class DataProcessingStage extends Stage {
         },
       },
       database: {
-        secretArn: process.env.DB_PROXY_SECRET_ARN!,
-        secretKeyArn: process.env.DB_PROXY_SECRET_KEY_ARN!,
-        secretName: process.env.DB_PROXY_SECRET_NAME!,
-        endpoint: process.env.DB_PROXY_ENDPOINT!,
+        secretArn: Fn.importValue(STORAGE_DATABASE_SECRET_ARN_OUTPUT_NAME),
+        secretKeyArn: Fn.importValue(STORAGE_DATABASE_SECRET_KEY_ARN_OUTPUT_NAME),
+        secretName: Fn.importValue(STORAGE_DATABASE_SECRET_NAME_OUTPUT_NAME),
+        endpoint: Fn.importValue(STORAGE_DATABASE_PROXY_ENDPOINT_OUTPUT_NAME),
       },
       tags: this.getTags(props.environment),
       env: this.getEnvProps(props),

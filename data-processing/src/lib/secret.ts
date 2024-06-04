@@ -1,10 +1,10 @@
-import { ZodError, z } from 'zod';
-import { Logger } from '@nestjs/common';
-import { SecretsManager } from 'aws-sdk';
+import { ZodError, z } from "zod";
+import { Logger } from "@nestjs/common";
+import { SecretsManager } from "aws-sdk";
 
 const zStringAsNumber = z.string().refine((val) => !isNaN(Number(val)));
 
-const logger = new Logger('ENV');
+const logger = new Logger("ENV");
 const secretName = process.env.DB_CREDENTIALS_SECRET_NAME;
 const endpoint = process.env.DB_PROXY_ENDPOINT;
 
@@ -37,14 +37,14 @@ export async function getDBSecrets(secretName: string) {
     POSTGRES_USER: dbCreds.username,
     POSTGRES_PASSWORD: dbCreds.password,
     POSTGRES_DB: dbCreds.dbname,
-    POSTGRES_PORT: dbCreds.port,
+    POSTGRES_PORT: String(dbCreds.port),
     POSTGRES_HOST: endpoint,
   };
 }
 
 export async function getDbConnection() {
   try {
-    if (process.env.ENVIRONMENT === 'development') {
+    if (process.env.ENVIRONMENT === "development") {
       return DB_CONNECTION_SCHEMA.parse(process.env);
     }
 
@@ -52,12 +52,12 @@ export async function getDbConnection() {
   } catch (err) {
     if (err instanceof ZodError) {
       logger.error({
-        message: 'db connection not found',
+        message: "db connection not found",
         errors: err.errors,
       });
     } else {
       logger.error({
-        message: 'unexpected error',
+        message: "unexpected error",
         error: err,
       });
     }

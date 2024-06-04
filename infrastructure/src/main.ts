@@ -19,7 +19,7 @@ if (config.environment === "staging" || config.environment === "production") {
 
   new DataProcessingStage(app, "DataProcessing", {
     environment: config.environment,
-    // vpcId: config.vpcId,
+    vpcId: config.vpcId,
     env: {
       account: config.account,
       region: config.region,
