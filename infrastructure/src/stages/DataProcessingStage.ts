@@ -5,12 +5,19 @@ import { INGESTION_EVENT_BUS_ARN_OUTPUT_NAME } from "./IngestionStage";
 import DatadogApiKeySecretStack from "../stacks/data-processing/DatadogApiKeySecretStack";
 import EcrStack from "../stacks/data-processing/EcrStack";
 import { LambdaStack } from "../stacks/data-processing/LambdaStack";
-import { STORAGE_DATABASE_PROXY_ENDPOINT_OUTPUT_NAME, STORAGE_DATABASE_SECRET_ARN_OUTPUT_NAME, STORAGE_DATABASE_SECRET_KEY_ARN_OUTPUT_NAME, STORAGE_DATABASE_SECRET_NAME_OUTPUT_NAME } from "./StorageStage";
+import {
+  STORAGE_DATABASE_PROXY_ENDPOINT_OUTPUT_NAME,
+  STORAGE_DATABASE_SECRET_ARN_OUTPUT_NAME,
+  STORAGE_DATABASE_SECRET_KEY_ARN_OUTPUT_NAME,
+  STORAGE_DATABASE_SECRET_NAME_OUTPUT_NAME,
+} from "./StorageStage";
 
 export const SERVICE_NAME = "data-processing";
 export const LAMBDA_FUNCTION_NAME = "DataProcessing";
 export const ECR_REPOSITORY_ARN_OUTPUT_NAME =
   "DataProcessing:Ecr:RepositoryArn";
+export const DATA_PROCESSING_LAMBDA_SECURITY_GROUP_ID_OUTPUT_NAME =
+  "DataProcessing:Lambda:SecurityGroupId";
 
 // NOTE: Currently we are dealing with only one event source/detail type
 // If we add multiple event sources or detail types, we can refactor this
@@ -70,7 +77,9 @@ export class DataProcessingStage extends Stage {
       },
       database: {
         secretArn: Fn.importValue(STORAGE_DATABASE_SECRET_ARN_OUTPUT_NAME),
-        secretKeyArn: Fn.importValue(STORAGE_DATABASE_SECRET_KEY_ARN_OUTPUT_NAME),
+        secretKeyArn: Fn.importValue(
+          STORAGE_DATABASE_SECRET_KEY_ARN_OUTPUT_NAME,
+        ),
         secretName: Fn.importValue(STORAGE_DATABASE_SECRET_NAME_OUTPUT_NAME),
         endpoint: Fn.importValue(STORAGE_DATABASE_PROXY_ENDPOINT_OUTPUT_NAME),
       },

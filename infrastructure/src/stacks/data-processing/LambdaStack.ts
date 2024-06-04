@@ -1,19 +1,18 @@
 import { LambdaFunctionWithContainer } from "@sensand/infrastructure/lib/resources/aws/compute/lambda";
-import { Duration, Stack, StackProps } from "aws-cdk-lib";
+import { CfnOutput, Duration, Stack, StackProps } from "aws-cdk-lib";
 import { SecurityGroup, SubnetType, Vpc } from "aws-cdk-lib/aws-ec2";
 import { Repository } from "aws-cdk-lib/aws-ecr";
 import { EventBus, Rule } from "aws-cdk-lib/aws-events";
 import * as targets from "aws-cdk-lib/aws-events-targets";
 import {
-  Effect,
   ManagedPolicy,
+  PolicyDocument,
   PolicyStatement,
-  Role,
-  ServicePrincipal,
 } from "aws-cdk-lib/aws-iam";
 import { Architecture, DockerImageCode } from "aws-cdk-lib/aws-lambda";
 import { Queue } from "aws-cdk-lib/aws-sqs";
 import { Construct } from "constructs";
+import { DATA_PROCESSING_LAMBDA_SECURITY_GROUP_ID_OUTPUT_NAME } from "../../stages/DataProcessingStage";
 
 interface LambdaStackProps extends StackProps {
   vpcId: string;
@@ -81,41 +80,11 @@ export class LambdaStack extends Stack {
       allowAllOutbound: true,
     });
 
-    // Create role into another funcation
-    const executionRole = new Role(this, "LambdaExecutionRole", {
-      assumedBy: new ServicePrincipal("lambda.amazonaws.com"),
+    new CfnOutput(this, DATA_PROCESSING_LAMBDA_SECURITY_GROUP_ID_OUTPUT_NAME.replace(/:/gi, ''), {
+      value: this.securityGroup.securityGroupId,
+      exportName: DATA_PROCESSING_LAMBDA_SECURITY_GROUP_ID_OUTPUT_NAME,
+      description: "DataProcessing Lambda Security Group Id",
     });
-
-    const cloudWatchPolicy = new PolicyStatement({
-      effect: Effect.ALLOW,
-      actions: [
-        "logs:CreateLogGroup",
-        "logs:CreateLogStream",
-        "logs:PutLogEvents",
-      ],
-      resources: ["arn:aws:logs:*:*:*"],
-    });
-
-    const secretAccessPolicy = new PolicyStatement({
-      effect: Effect.ALLOW,
-      actions: ["secretsmanager:GetSecretValue"],
-      resources: [datadogApiKeySecretArn, databaseSecretArn],
-    });
-
-    const secretKeyAccessPolicy = new PolicyStatement({
-      effect: Effect.ALLOW,
-      actions: ["kms:Decrypt", "kms:DescribeKey"],
-      resources: [datadogApiKeySecretKeyArn, databaseSecretKeyArn],
-    });
-
-    executionRole.addToPolicy(cloudWatchPolicy);
-    executionRole.addToPolicy(secretAccessPolicy);
-    executionRole.addToPolicy(secretKeyAccessPolicy);
-    executionRole.addManagedPolicy(
-      ManagedPolicy.fromAwsManagedPolicyName(
-        "service-role/AWSLambdaVPCAccessExecutionRole",
-      ),
-    );
 
     const lambda = new LambdaFunctionWithContainer(
       this,
@@ -133,7 +102,33 @@ export class LambdaStack extends Stack {
           subnetType: SubnetType.PRIVATE_WITH_EGRESS,
         }),
         securityGroups: [this.securityGroup],
-        role: executionRole,
+
+        managedPolicies: [
+          ManagedPolicy.fromAwsManagedPolicyName(
+            "service-role/AWSLambdaVPCAccessExecutionRole",
+          ),
+        ],
+        inlinePolicy: {
+          readSecrets: new PolicyDocument({
+            statements: [
+              new PolicyStatement({
+                actions: [
+                  "secretsmanager:GetSecretValue",
+                  "secretsmanager:DescribeSecret",
+                ],
+                resources: [datadogApiKeySecretArn, databaseSecretArn],
+              }),
+            ],
+          }),
+          decryptSecrets: new PolicyDocument({
+            statements: [
+              new PolicyStatement({
+                actions: ["kms:Decrypt", "kms:DescribeKey"],
+                resources: [datadogApiKeySecretKeyArn, databaseSecretKeyArn],
+              }),
+            ],
+          }),
+        },
       },
     );
 
