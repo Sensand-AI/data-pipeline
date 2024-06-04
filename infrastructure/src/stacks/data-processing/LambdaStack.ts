@@ -80,11 +80,15 @@ export class LambdaStack extends Stack {
       allowAllOutbound: true,
     });
 
-    new CfnOutput(this, DATA_PROCESSING_LAMBDA_SECURITY_GROUP_ID_OUTPUT_NAME.replace(/:/gi, ''), {
-      value: this.securityGroup.securityGroupId,
-      exportName: DATA_PROCESSING_LAMBDA_SECURITY_GROUP_ID_OUTPUT_NAME,
-      description: "DataProcessing Lambda Security Group Id",
-    });
+    new CfnOutput(
+      this,
+      DATA_PROCESSING_LAMBDA_SECURITY_GROUP_ID_OUTPUT_NAME.replace(/:/gi, ""),
+      {
+        value: this.securityGroup.securityGroupId,
+        exportName: DATA_PROCESSING_LAMBDA_SECURITY_GROUP_ID_OUTPUT_NAME,
+        description: "DataProcessing Lambda Security Group Id",
+      },
+    );
 
     const lambda = new LambdaFunctionWithContainer(
       this,
