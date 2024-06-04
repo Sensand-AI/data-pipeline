@@ -60,7 +60,7 @@ def lambda_handler(event, _):
     
     # Check for parameters
     input_parameters = event.get('parameters')
-    if input_query is None:
+    if input_parameters is None:
         return {
             'statusCode': 400,
             'headers': {
