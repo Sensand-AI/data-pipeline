@@ -65,6 +65,12 @@ export class DataProcessingStage extends Stage {
           detailType: [DATA_PROCESSING_EVENT_SOURCE_DETAIL_TYPE],
         },
       },
+      database: {
+        secretArn: process.env.DB_PROXY_SECRET_ARN!,
+        secretKeyArn: process.env.DB_PROXY_SECRET_KEY_ARN!,
+        secretName: process.env.DB_PROXY_SECRET_NAME!,
+        endpoint: process.env.DB_PROXY_ENDPOINT!,
+      },
       tags: this.getTags(props.environment),
       env: this.getEnvProps(props),
     });

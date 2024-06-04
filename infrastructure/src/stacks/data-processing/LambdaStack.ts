@@ -14,6 +14,12 @@ interface LambdaStackProps extends StackProps {
   serviceName: string;
   datadogApiKeySecretArn: string;
   datadogApiKeySecretKeyArn: string;
+  database: {
+    secretArn: string;
+    secretKeyArn: string;
+    secretName: string;
+    endpoint: string;
+  };
   ecrRepository: {
     repositoryName: string;
     repositoryArn: string;
@@ -40,6 +46,12 @@ export class LambdaStack extends Stack {
       ecrRepository,
       datadogApiKeySecretArn,
       datadogApiKeySecretKeyArn,
+      database: {
+        secretArn: databaseSecretArn,
+        secretKeyArn: databaseSecretKeyArn,
+        secretName: databaseSecretName,
+        endpoint: databaseEndpoint,
+      },
     } = props;
 
     const ecrRepo = Repository.fromRepositoryAttributes(
@@ -67,7 +79,7 @@ export class LambdaStack extends Stack {
                   "secretsmanager:GetSecretValue",
                   "secretsmanager:DescribeSecret",
                 ],
-                resources: [datadogApiKeySecretArn],
+                resources: [datadogApiKeySecretArn, databaseSecretArn],
               }),
             ],
           }),
@@ -75,7 +87,7 @@ export class LambdaStack extends Stack {
             statements: [
               new PolicyStatement({
                 actions: ["kms:Decrypt", "kms:DescribeKey"],
-                resources: [datadogApiKeySecretKeyArn],
+                resources: [datadogApiKeySecretKeyArn, databaseSecretKeyArn],
               }),
             ],
           }),
@@ -89,6 +101,8 @@ export class LambdaStack extends Stack {
     lambda.addEnvironment("DD_API_KEY_SECRET_ARN", datadogApiKeySecretArn);
     lambda.addEnvironment("DD_SITE", "datadoghq.com");
     lambda.addEnvironment("DD_SERVICE", serviceName);
+    lambda.addEnvironment("DB_CREDENTIALS_SECRET_NAME", databaseSecretName);
+    lambda.addEnvironment("DB_PROXY_ENDPOINT", databaseEndpoint);
 
     // Set the log level to DEBUG in the staging environment.
     // This is useful for debugging the Datadog Lambda extension.
