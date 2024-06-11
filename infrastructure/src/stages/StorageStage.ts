@@ -1,11 +1,20 @@
 import { AppConfig } from "@sensand/infrastructure/lib/utils/getConfig";
-import { Stage, StageProps } from "aws-cdk-lib";
+import { Fn, Stage, StageProps } from "aws-cdk-lib";
 import { Construct } from "constructs";
 import RdsStack from "../stacks/storage/RdsStack";
 import path from "path";
+import { DATA_PROCESSING_LAMBDA_SECURITY_GROUP_ID_OUTPUT_NAME } from "./DataProcessingStage";
 
 export const SERVICE_NAME = "storage";
 const DATBASE_CODE_PATH = path.join(__dirname, "..", "..", "..", "database");
+export const STORAGE_DATABASE_SECRET_ARN_OUTPUT_NAME =
+  "DataPipelineDatabaseSecretArn";
+export const STORAGE_DATABASE_SECRET_NAME_OUTPUT_NAME =
+  "DataPipelineDatabaseSecretName";
+export const STORAGE_DATABASE_SECRET_KEY_ARN_OUTPUT_NAME =
+  "DataPipelineDatabaseSecretKeyArn";
+export const STORAGE_DATABASE_PROXY_ENDPOINT_OUTPUT_NAME =
+  "DataPipelineDatabaseProxyEndpoint";
 
 export interface StorageStageProps extends StageProps {
   environment: AppConfig["environment"];
@@ -19,7 +28,11 @@ export class StorageStage extends Stage {
 
     new RdsStack(this, "DataPipelineRdsStack", {
       vpcId: props.vpcId,
-      securityGroupIds: [],
+      securityGroupIds: [
+        // NOTE: This is only created after the LambdaStack is created
+        // For production, keep it empty and update it after the LambdaStack is created
+        Fn.importValue(DATA_PROCESSING_LAMBDA_SECURITY_GROUP_ID_OUTPUT_NAME),
+      ],
       databaseCodePath: DATBASE_CODE_PATH,
       tags: this.getTags(props.environment),
     });

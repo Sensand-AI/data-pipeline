@@ -1,19 +1,32 @@
 import { LambdaFunctionWithContainer } from "@sensand/infrastructure/lib/resources/aws/compute/lambda";
-import { Duration, Stack, StackProps } from "aws-cdk-lib";
+import { CfnOutput, Duration, Stack, StackProps } from "aws-cdk-lib";
+import { SecurityGroup, SubnetType, Vpc } from "aws-cdk-lib/aws-ec2";
 import { Repository } from "aws-cdk-lib/aws-ecr";
 import { EventBus, Rule } from "aws-cdk-lib/aws-events";
 import * as targets from "aws-cdk-lib/aws-events-targets";
-import { PolicyDocument, PolicyStatement } from "aws-cdk-lib/aws-iam";
+import {
+  ManagedPolicy,
+  PolicyDocument,
+  PolicyStatement,
+} from "aws-cdk-lib/aws-iam";
 import { Architecture, DockerImageCode } from "aws-cdk-lib/aws-lambda";
 import { Queue } from "aws-cdk-lib/aws-sqs";
 import { Construct } from "constructs";
+import { DATA_PROCESSING_LAMBDA_SECURITY_GROUP_ID_OUTPUT_NAME } from "../../stages/DataProcessingStage";
 
 interface LambdaStackProps extends StackProps {
+  vpcId: string;
   environment: string;
   functionName: string;
   serviceName: string;
   datadogApiKeySecretArn: string;
   datadogApiKeySecretKeyArn: string;
+  database: {
+    secretArn: string;
+    secretKeyArn: string;
+    secretName: string;
+    endpoint: string;
+  };
   ecrRepository: {
     repositoryName: string;
     repositoryArn: string;
@@ -31,21 +44,50 @@ interface LambdaStackProps extends StackProps {
 }
 
 export class LambdaStack extends Stack {
+  public readonly securityGroup: SecurityGroup;
+
   constructor(scope: Construct, id: string, props: LambdaStackProps) {
     super(scope, id, props);
+
     const {
+      vpcId,
       environment,
       functionName,
       serviceName,
       ecrRepository,
       datadogApiKeySecretArn,
       datadogApiKeySecretKeyArn,
+      database: {
+        secretArn: databaseSecretArn,
+        secretKeyArn: databaseSecretKeyArn,
+        secretName: databaseSecretName,
+        endpoint: databaseEndpoint,
+      },
     } = props;
+
+    const apiVpc = Vpc.fromLookup(this, "ApiVpc", {
+      vpcId: vpcId,
+    });
 
     const ecrRepo = Repository.fromRepositoryAttributes(
       this,
       `${id}EcrRepository`,
       ecrRepository,
+    );
+
+    this.securityGroup = new SecurityGroup(this, "LambdaSecurityGroup", {
+      vpc: apiVpc,
+      allowAllOutbound: true,
+    });
+
+    new CfnOutput(
+      this,
+      DATA_PROCESSING_LAMBDA_SECURITY_GROUP_ID_OUTPUT_NAME.replace(/:/gi, ""),
+      {
+        value: this.securityGroup.securityGroupId,
+        exportName: DATA_PROCESSING_LAMBDA_SECURITY_GROUP_ID_OUTPUT_NAME,
+        description: "DataProcessing Lambda Security Group Id",
+      },
     );
 
     const lambda = new LambdaFunctionWithContainer(
@@ -58,7 +100,18 @@ export class LambdaStack extends Stack {
         }),
         architecture: Architecture.X86_64,
         memorySize: 1024,
-        timeout: Duration.seconds(10),
+        timeout: Duration.seconds(60),
+        vpc: apiVpc,
+        vpcSubnets: apiVpc.selectSubnets({
+          subnetType: SubnetType.PRIVATE_WITH_EGRESS,
+        }),
+        securityGroups: [this.securityGroup],
+
+        managedPolicies: [
+          ManagedPolicy.fromAwsManagedPolicyName(
+            "service-role/AWSLambdaVPCAccessExecutionRole",
+          ),
+        ],
         inlinePolicy: {
           readSecrets: new PolicyDocument({
             statements: [
@@ -67,7 +120,7 @@ export class LambdaStack extends Stack {
                   "secretsmanager:GetSecretValue",
                   "secretsmanager:DescribeSecret",
                 ],
-                resources: [datadogApiKeySecretArn],
+                resources: [datadogApiKeySecretArn, databaseSecretArn],
               }),
             ],
           }),
@@ -75,7 +128,7 @@ export class LambdaStack extends Stack {
             statements: [
               new PolicyStatement({
                 actions: ["kms:Decrypt", "kms:DescribeKey"],
-                resources: [datadogApiKeySecretKeyArn],
+                resources: [datadogApiKeySecretKeyArn, databaseSecretKeyArn],
               }),
             ],
           }),
@@ -84,11 +137,14 @@ export class LambdaStack extends Stack {
     );
 
     lambda.addEnvironment("ENVIRONMENT", environment);
+    lambda.addEnvironment("NODE_ENV", "production");
     lambda.addEnvironment("DD_TRACE_ENABLED", "true");
     lambda.addEnvironment("DD_APM_ENABLED", "true");
     lambda.addEnvironment("DD_API_KEY_SECRET_ARN", datadogApiKeySecretArn);
     lambda.addEnvironment("DD_SITE", "datadoghq.com");
     lambda.addEnvironment("DD_SERVICE", serviceName);
+    lambda.addEnvironment("DB_CREDENTIALS_SECRET_NAME", databaseSecretName);
+    lambda.addEnvironment("DB_PROXY_ENDPOINT", databaseEndpoint);
 
     // Set the log level to DEBUG in the staging environment.
     // This is useful for debugging the Datadog Lambda extension.

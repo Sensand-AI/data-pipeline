@@ -5,11 +5,19 @@ import { INGESTION_EVENT_BUS_ARN_OUTPUT_NAME } from "./IngestionStage";
 import DatadogApiKeySecretStack from "../stacks/data-processing/DatadogApiKeySecretStack";
 import EcrStack from "../stacks/data-processing/EcrStack";
 import { LambdaStack } from "../stacks/data-processing/LambdaStack";
+import {
+  STORAGE_DATABASE_PROXY_ENDPOINT_OUTPUT_NAME,
+  STORAGE_DATABASE_SECRET_ARN_OUTPUT_NAME,
+  STORAGE_DATABASE_SECRET_KEY_ARN_OUTPUT_NAME,
+  STORAGE_DATABASE_SECRET_NAME_OUTPUT_NAME,
+} from "./StorageStage";
 
 export const SERVICE_NAME = "data-processing";
 export const LAMBDA_FUNCTION_NAME = "DataProcessing";
 export const ECR_REPOSITORY_ARN_OUTPUT_NAME =
   "DataProcessing:Ecr:RepositoryArn";
+export const DATA_PROCESSING_LAMBDA_SECURITY_GROUP_ID_OUTPUT_NAME =
+  "DataProcessing:Lambda:SecurityGroupId";
 
 // NOTE: Currently we are dealing with only one event source/detail type
 // If we add multiple event sources or detail types, we can refactor this
@@ -19,6 +27,7 @@ export const DATA_PROCESSING_EVENT_SOURCE_DETAIL_TYPE =
 
 export interface ApplicationsStageProps extends StageProps {
   environment: AppConfig["environment"];
+  vpcId: AppConfig["vpcId"];
   readonly env: { account: string; region: string };
 }
 
@@ -45,6 +54,7 @@ export class DataProcessingStage extends Stage {
     );
 
     new LambdaStack(this, "LambdaStack", {
+      vpcId: props.vpcId,
       environment: props.environment,
       functionName: "DataProcessing",
       serviceName: SERVICE_NAME,
@@ -64,6 +74,14 @@ export class DataProcessingStage extends Stage {
           source: [DATA_PROCESSING_EVENT_SOURCE],
           detailType: [DATA_PROCESSING_EVENT_SOURCE_DETAIL_TYPE],
         },
+      },
+      database: {
+        secretArn: Fn.importValue(STORAGE_DATABASE_SECRET_ARN_OUTPUT_NAME),
+        secretKeyArn: Fn.importValue(
+          STORAGE_DATABASE_SECRET_KEY_ARN_OUTPUT_NAME,
+        ),
+        secretName: Fn.importValue(STORAGE_DATABASE_SECRET_NAME_OUTPUT_NAME),
+        endpoint: Fn.importValue(STORAGE_DATABASE_PROXY_ENDPOINT_OUTPUT_NAME),
       },
       tags: this.getTags(props.environment),
       env: this.getEnvProps(props),
