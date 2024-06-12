@@ -1,10 +1,10 @@
 import { AppConfig } from "@sensand/infrastructure/lib/utils/getConfig";
 import { Fn, Stage, StageProps } from "aws-cdk-lib";
 import { Construct } from "constructs";
-import { INGESTION_EVENT_BUS_ARN_OUTPUT_NAME } from "./IngestionStage";
-import DatadogApiKeySecretStack from "../stacks/data-processing/DatadogApiKeySecretStack";
-import EcrStack from "../stacks/data-processing/EcrStack";
+import DatadogApiKeySecretStack from "../stacks/common/DatadogApiKeySecretStack";
+import EcrStack from "../stacks/common/EcrStack";
 import { LambdaStack } from "../stacks/data-processing/LambdaStack";
+import { INGESTION_EVENT_BUS_ARN_OUTPUT_NAME } from "./IngestionStage";
 
 export const SERVICE_NAME = "data-processing";
 export const LAMBDA_FUNCTION_NAME = "DataProcessing";
