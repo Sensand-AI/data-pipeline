@@ -14,7 +14,7 @@ from app.lib.encoder import DateTimeEncoder
 # from datadog_lambda.metric import lambda_metric
 DB = None
 
-def close_db():    
+def close_db():
     global DB
     if DB is not None:
         print('gracefully disconnecting db')

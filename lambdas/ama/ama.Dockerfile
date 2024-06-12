@@ -26,5 +26,9 @@ COPY app/ ${LAMBDA_TASK_ROOT}/app
 ENV DD_LAMBDA_HANDLER="app.lambda_function.lambda_handler"
 # Some datadog specific environment variables
 ENV DD_SERVICE="ama-lambda"
+ENV DD_CAPTURE_LAMBDA_PAYLOAD=true
+ENV DD_APM_ENABLED=true
+ENV DD_TRACE_ENABLED=true
+ENV DD_SERVERLESS_FLUSH_STRATEGY="end"
 
 CMD ["datadog_lambda.handler.handler"]
