@@ -7,6 +7,9 @@ from ddtrace import tracer
 import psycopg2
 import json
 from jsonschema import validate, ValidationError, FormatChecker
+import botocore 
+import botocore.session 
+from aws_secretsmanager_caching import SecretCache, SecretCacheConfig 
 
 from app.lib.queries import load_queries, QUERIES
 from app.lib.encoder import DateTimeEncoder
@@ -14,7 +17,7 @@ from app.lib.encoder import DateTimeEncoder
 # from datadog_lambda.metric import lambda_metric
 DB = None
 
-def close_db():
+def close_db():    
     global DB
     if DB is not None:
         print('gracefully disconnecting db')
@@ -22,15 +25,34 @@ def close_db():
     sys.exit(0)
 signal.signal(signal.SIGINT, lambda: close_db(DB))
 
+client = botocore.session.get_session().create_client('secretsmanager')
+cache_config = SecretCacheConfig()
+cache = SecretCache( config = cache_config, client = client)
+
 def init_db():
     global DB
+
+    secret = cache.get_secret_string(os.environ.get("DB_CREDENTIALS_SECRET_NAME", ""))
+    
+    secret_dict = json.loads(secret)
+    dbname=secret_dict.get('dbname')
+    user=secret_dict.get('username')
+    password=secret_dict.get('password')
+    host=os.environ.get("DB_PROXY_ENDPOINT", "")
+    port=secret_dict.get('port', 5432)
+    # dbname=os.environ.get("POSTGRES_DB"),
+    # user=os.environ.get("POSTGRES_USER"),
+    # password=os.environ.get("POSTGRES_PASSWORD"),
+    # host=os.environ.get("POSTGRES_HOST"),
+    # port=os.environ.get("POSTGRES_PORT")
+
     if DB is None:
         DB = psycopg2.connect(
-            dbname=os.environ.get("POSTGRES_DB"),
-            user=os.environ.get("POSTGRES_USER"),
-            password=os.environ.get("POSTGRES_PASSWORD"),
-            host=os.environ.get("POSTGRES_HOST"),
-            port=os.environ.get("POSTGRES_PORT")
+            dbname=dbname,
+            user=user,
+            password=password,
+            host=host,
+            port=port
         )
 
 AWS_LAMBDA_FUNCTION_NAME = 'ama'
