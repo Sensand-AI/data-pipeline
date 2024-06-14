@@ -106,7 +106,6 @@ export class LambdaStack extends Stack {
           subnetType: SubnetType.PRIVATE_WITH_EGRESS,
         }),
         securityGroups: [this.securityGroup],
-
         managedPolicies: [
           ManagedPolicy.fromAwsManagedPolicyName(
             "service-role/AWSLambdaVPCAccessExecutionRole",

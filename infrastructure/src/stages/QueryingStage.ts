@@ -1,6 +1,12 @@
 import { AppConfig } from "@sensand/infrastructure/lib/utils/getConfig";
 import { CfnOutput, Fn, Stage, StageProps } from "aws-cdk-lib";
 import { Construct } from "constructs";
+import {
+  STORAGE_DATABASE_PROXY_ENDPOINT_OUTPUT_NAME,
+  STORAGE_DATABASE_SECRET_ARN_OUTPUT_NAME,
+  STORAGE_DATABASE_SECRET_KEY_ARN_OUTPUT_NAME,
+  STORAGE_DATABASE_SECRET_NAME_OUTPUT_NAME,
+} from "./StorageStage";
 import DatadogApiKeySecretStack from "../stacks/common/DatadogApiKeySecretStack";
 import EcrStack from "../stacks/common/EcrStack";
 import { LambdaStack } from "../stacks/data-querying/LambdaStack";
@@ -8,9 +14,12 @@ import { LambdaStack } from "../stacks/data-querying/LambdaStack";
 export const SERVICE_NAME = "data-querying";
 export const LAMBDA_FUNCTION_NAME = "DataQuerying";
 export const ECR_REPOSITORY_ARN_OUTPUT_NAME = "DataQuerying:Ecr:RepositoryArn";
+export const DATA_QUERYING_LAMBDA_SECURITY_GROUP_ID_OUTPUT_NAME =
+  "DataQuerying:Lambda:SecurityGroupId";
 
 export interface ApplicationsStageProps extends StageProps {
   environment: AppConfig["environment"];
+  vpcId: AppConfig["vpcId"];
   readonly env: { account: string; region: string };
 }
 
@@ -37,6 +46,7 @@ export class QueryingStage extends Stage {
     );
 
     const queryingLambda = new LambdaStack(this, "QueryingLambdaStack", {
+      vpcId: props.vpcId,
       environment: props.environment,
       functionName: LAMBDA_FUNCTION_NAME,
       serviceName: SERVICE_NAME,
@@ -47,6 +57,14 @@ export class QueryingStage extends Stage {
         repositoryName: SERVICE_NAME,
         repositoryArn: Fn.importValue(ECR_REPOSITORY_ARN_OUTPUT_NAME),
         imageTag: process.env.IMAGE_TAG || "latest",
+      },
+      database: {
+        secretArn: Fn.importValue(STORAGE_DATABASE_SECRET_ARN_OUTPUT_NAME),
+        secretKeyArn: Fn.importValue(
+          STORAGE_DATABASE_SECRET_KEY_ARN_OUTPUT_NAME,
+        ),
+        secretName: Fn.importValue(STORAGE_DATABASE_SECRET_NAME_OUTPUT_NAME),
+        endpoint: Fn.importValue(STORAGE_DATABASE_PROXY_ENDPOINT_OUTPUT_NAME),
       },
       tags: this.getTags(props.environment),
       env: this.getEnvProps(props),

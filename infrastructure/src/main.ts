@@ -39,6 +39,7 @@ if (config.environment === "staging" || config.environment === "production") {
 
   new QueryingStage(app, "Querying", {
     environment: config.environment,
+    vpcId: config.vpcId,
     env: {
       account: config.account,
       region: config.region,
