@@ -8,13 +8,16 @@ import psycopg2
 import json
 from jsonschema import validate, ValidationError, FormatChecker
 import botocore 
-import botocore.session 
+import botocore.session
 from aws_secretsmanager_caching import SecretCache, SecretCacheConfig 
 
 from app.lib.queries import load_queries, QUERIES
 from app.lib.encoder import DateTimeEncoder
     
 # from datadog_lambda.metric import lambda_metric
+
+is_dev = os.environ.get("IS_DEV", "False") == "True"
+
 DB = None
 
 def close_db():    
@@ -32,27 +35,31 @@ cache = SecretCache( config = cache_config, client = client)
 def init_db():
     global DB
 
-    secret = cache.get_secret_string(os.environ.get("DB_CREDENTIALS_SECRET_NAME", ""))
-    
-    secret_dict = json.loads(secret)
-    dbname=secret_dict.get('dbname')
-    user=secret_dict.get('username')
-    password=secret_dict.get('password')
-    host=os.environ.get("DB_PROXY_ENDPOINT", "")
-    port=secret_dict.get('port', 5432)
-    # dbname=os.environ.get("POSTGRES_DB"),
-    # user=os.environ.get("POSTGRES_USER"),
-    # password=os.environ.get("POSTGRES_PASSWORD"),
-    # host=os.environ.get("POSTGRES_HOST"),
-    # port=os.environ.get("POSTGRES_PORT")
+    if is_dev:
+        dbname=os.environ.get("POSTGRES_DB", "")
+        user=os.environ.get("POSTGRES_USER", "")
+        password=os.environ.get("POSTGRES_PASSWORD", "")
+        host=os.environ.get("POSTGRES_HOST", "")
+        port=os.environ.get("POSTGRES_PORT", "")
+    else:
+        secret = cache.get_secret_string(os.environ.get("DB_CREDENTIALS_SECRET_NAME", ""))
+        secret_dict = json.loads(secret)
 
-    if DB is None:
+        dbname=secret_dict.get('dbname')
+        user=secret_dict.get('username')
+        password=secret_dict.get('password')
+        host=os.environ.get("DB_PROXY_ENDPOINT", "")
+        port=secret_dict.get('port', 5432)
+
+
+    if DB is None:        
         DB = psycopg2.connect(
             dbname=dbname,
             user=user,
             password=password,
             host=host,
-            port=port
+            port=port,
+            connect_timeout=3,
         )
 
 AWS_LAMBDA_FUNCTION_NAME = 'ama'
@@ -79,7 +86,7 @@ def lambda_handler(event, _):
             },
             'body': json.dumps({'error': f"Missing required parameter 'query'"})
         }
-    
+
     # Check for parameters
     input_parameters = event.get('parameters')
     if input_parameters is None:

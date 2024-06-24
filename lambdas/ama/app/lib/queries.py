@@ -16,7 +16,6 @@ def load_queries():
       return
 
   for file_path in glob.glob(f"./app/queries/*.sql"):
-      print(file_path)
       # Extract file name without extension as key
       file_name = os.path.splitext(os.path.basename(file_path))[0]
       
