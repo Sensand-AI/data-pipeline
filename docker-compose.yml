@@ -1,7 +1,7 @@
 services:
   postgres:
     container_name: postgres
-    # command: postgres -c config_file=/etc/postgresql.conf
+    command: postgres -c shared_preload_libraries='pg_partman_bgw,pg_cron'
     build:
       context: ./postgres
       dockerfile: Dockerfile

@@ -8,4 +8,5 @@ export interface DeviceDataTable {
   device_id: string;
   ts: Date;
   reading: unknown;
+  source: string;
 }
