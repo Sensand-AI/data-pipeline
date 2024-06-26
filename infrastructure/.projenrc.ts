@@ -18,11 +18,11 @@ const project = new awscdk.AwsCdkTypeScriptApp({
 });
 
 project.addScripts({
-  ["diff:stag"]: "aws-vault exec senstag -- cdk diff -c environment=staging",
+  ["diff:stag"]: "aws-vault exec senstag -- cdk diff '**' -c environment=staging",
   ["synth:stag"]: "aws-vault exec senstag -- cdk synth -c environment=staging",
   ["deploy:stag"]:
     "aws-vault exec senstag -- cdk deploy -c environment=staging",
-  ["diff:prod"]: "aws-vault exec senprod -- cdk diff -c environment=production",
+  ["diff:prod"]: "aws-vault exec senprod -- cdk diff '**' -c environment=production",
   ["synth:prod"]:
     "aws-vault exec senprod -- cdk synth -c environment=production",
   ["deploy:prod"]:

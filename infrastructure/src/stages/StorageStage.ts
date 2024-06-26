@@ -1,9 +1,10 @@
+import path from "path";
 import { AppConfig } from "@sensand/infrastructure/lib/utils/getConfig";
 import { Fn, Stage, StageProps } from "aws-cdk-lib";
 import { Construct } from "constructs";
-import RdsStack from "../stacks/storage/RdsStack";
-import path from "path";
 import { DATA_PROCESSING_LAMBDA_SECURITY_GROUP_ID_OUTPUT_NAME } from "./DataProcessingStage";
+import { DATA_QUERYING_LAMBDA_SECURITY_GROUP_ID_OUTPUT_NAME } from "./QueryingStage";
+import RdsStack from "../stacks/storage/RdsStack";
 
 export const SERVICE_NAME = "storage";
 const DATBASE_CODE_PATH = path.join(__dirname, "..", "..", "..", "database");
@@ -32,6 +33,7 @@ export class StorageStage extends Stage {
         // NOTE: This is only created after the LambdaStack is created
         // For production, keep it empty and update it after the LambdaStack is created
         Fn.importValue(DATA_PROCESSING_LAMBDA_SECURITY_GROUP_ID_OUTPUT_NAME),
+        Fn.importValue(DATA_QUERYING_LAMBDA_SECURITY_GROUP_ID_OUTPUT_NAME),
       ],
       databaseCodePath: DATBASE_CODE_PATH,
       tags: this.getTags(props.environment),

@@ -3,6 +3,7 @@ import getConfig from "@sensand/infrastructure/lib/utils/getConfig";
 import { DataProcessingStage } from "./stages/DataProcessingStage";
 import { IngestionStage } from "./stages/IngestionStage";
 import { StorageStage } from "./stages/StorageStage";
+import { QueryingStage } from "./stages/QueryingStage";
 
 const config = getConfig();
 const app = App.getInstance();
@@ -30,6 +31,15 @@ if (config.environment === "staging" || config.environment === "production") {
     environment: config.environment,
     vpcId: config.vpcId,
 
+    env: {
+      account: config.account,
+      region: config.region,
+    },
+  });
+
+  new QueryingStage(app, "Querying", {
+    environment: config.environment,
+    vpcId: config.vpcId,
     env: {
       account: config.account,
       region: config.region,

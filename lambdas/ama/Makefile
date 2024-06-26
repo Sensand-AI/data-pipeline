@@ -44,6 +44,12 @@ invoke-get-devices:
 		"parameters":  { "propertyId": "865fb3ba-7dd8-401e-b11a-a80bc95dfedd" } \
 	}'
 
+push-staging:
+	docker build -f ./ama.Dockerfile -t data-querying .
+	docker tag data-querying:latest 005168020145.dkr.ecr.us-east-1.amazonaws.com/data-querying:latest
+	docker push 005168020145.dkr.ecr.us-east-1.amazonaws.com/data-querying:latest
+
+
 ## help: Show a list of commands
 help : Makefile
 	@echo "Usage:"

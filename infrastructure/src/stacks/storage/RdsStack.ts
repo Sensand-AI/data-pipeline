@@ -4,7 +4,12 @@ import { CfnOutput, Stack } from "aws-cdk-lib";
 import { Construct } from "constructs";
 import { MigratorCustomResource } from "../../contructs/storage/migrator-custom-resource";
 import { Port, Vpc } from "aws-cdk-lib/aws-ec2";
-import { STORAGE_DATABASE_PROXY_ENDPOINT_OUTPUT_NAME, STORAGE_DATABASE_SECRET_ARN_OUTPUT_NAME, STORAGE_DATABASE_SECRET_KEY_ARN_OUTPUT_NAME, STORAGE_DATABASE_SECRET_NAME_OUTPUT_NAME } from "../../stages/StorageStage";
+import {
+  STORAGE_DATABASE_PROXY_ENDPOINT_OUTPUT_NAME,
+  STORAGE_DATABASE_SECRET_ARN_OUTPUT_NAME,
+  STORAGE_DATABASE_SECRET_KEY_ARN_OUTPUT_NAME,
+  STORAGE_DATABASE_SECRET_NAME_OUTPUT_NAME,
+} from "../../stages/StorageStage";
 
 interface RdsStackProps {
   vpcId: string;

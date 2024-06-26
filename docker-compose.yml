@@ -21,7 +21,8 @@ services:
       - ${POSTGRES_PORT}:5432
     restart: always
   ama-lambda:
-    container_name: ama-lambda
+    deploy:
+      replicas: 5
     build:
       context: ./lambdas/ama
       dockerfile: ama.Dockerfile
@@ -35,8 +36,7 @@ services:
       - POSTGRES_HOST=postgres
       - DD_AGENT_HOST=host.docker.internal
       - AWS_LAMBDA_FUNCTION_MEMORY_SIZE=1024
-    ports:
-      - 9200:8080
+      - IS_DEV=True
   load-test:
     container_name: load-test
     build:
@@ -80,6 +80,15 @@ services:
       - POSTGRES_HOST=postgres
     ports:
       - ${DATA_PROCESSING_PORT}:8080
+  nginx:
+    container_name: nginx
+    image: nginx:latest
+    ports:
+      - 9200:80
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - ama-lambda
 
 volumes:
   data_pipeline_postgres:

@@ -1,6 +1,9 @@
-ddtrace==2.8.4 # Datadog tracing library
+ddtrace==2.9.0 # Datadog tracing library
 boto3==1.34.107  # Amazon Web Services (AWS) SDK
 psycopg2-binary==2.9.9  # PostgreSQL adapter
 awslambdaric==2.0.11	# AWS Lambda Python runtime interface client (RIC)
 jsonschema==4.22.0  # JSON Schema validation
-jsonschema[format]===4.22.0 # JSON Schema format extension
+jsonschema[format]==4.22.0 # JSON Schema format extension
+datadog_lambda==6.96.0 # Datadog Lambda extension
+aws-secretsmanager-caching==1.1.2 # AWS Secrets Manager caching client
+botocore==1.34.125 # Low-level interface to AWS services
