@@ -10,8 +10,10 @@
 */
 
 SELECT DISTINCT
-    device_id
+    device_id, name, type, source, max(ts) as last_updated
 FROM
     partman.device_data
 WHERE
-    property_id = %(propertyId)s;
+    property_id = %(propertyId)s
+GROUP BY
+    device_id, name, type, source;

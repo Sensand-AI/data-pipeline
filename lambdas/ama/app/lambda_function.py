@@ -52,7 +52,7 @@ def init_db():
         port=secret_dict.get('port', 5432)
 
 
-    if DB is None:        
+    if DB is None or DB.closed:       
         DB = psycopg2.connect(
             dbname=dbname,
             user=user,

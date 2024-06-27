@@ -16,7 +16,7 @@ cd data-processing
 * Run locally
 
 ```bash
-./scripts/run.sh --run
+./scripts/run.sh --local
 ```
 
 * Test locally
