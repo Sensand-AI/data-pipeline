@@ -33,6 +33,8 @@ export class EventService {
           ts: new Date(event.detail.ts),
           reading: JSON.stringify(event.detail),
           source: event.source,
+          name: event.detail.deviceName,
+          type: event.detail.deviceType,
         })
         .returningAll()
         .execute();
