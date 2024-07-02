@@ -5,8 +5,24 @@ import { EventBridgeEvent } from "../types/eventbridge";
 import NNNCoSchema from "../schema/nnnco.schema.json";
 
 const ajv = new Ajv({ allErrors: true });
-const workspaceId = "5ccdb372-dda1-4a8b-a68b-65eee397d00d";
-const propertyId = "ec7b6f40-dbf9-42af-9a76-eef36931e1b5";
+
+const environment = process.env.ENVIRONMENT as "staging" | "production";
+const ENV_CONFIG = {
+  staging: {
+    ["A81758FFFE059875"]: {
+      workspaceId: "018d0aad-cb52-78ec-82e0-8c955c781ea4",
+      propertyId: "018d9a67-e583-7dc6-af3d-9bdb398b0f0b",
+    },
+  },
+  // TODO: Update when deploying to production
+  production: {
+  },
+};
+
+const CONFIG = ENV_CONFIG[environment];
+if (!CONFIG) {
+  throw new Error(`Environment ${environment} not supported`);
+}
 
 @Injectable()
 export class EventService {
@@ -24,11 +40,16 @@ export class EventService {
       event["detail-type"] === "data-processing.NNNCO.readyToProcess"
     ) {
       this.validateEventNNNCo(event);
+      const { workspaceId, propertyId } = CONFIG[event.detail.deviceId] || {};
+      if (!workspaceId || !propertyId) {
+        throw new Error(`WorkspaceId or PropertyId not found for deviceId: ${event.detail.deviceId}`);
+      }
+
       await this.k
         .insertInto("partman.device_data")
         .values({
-          workspace_id: workspaceId,
-          property_id: propertyId,
+          workspace_id: workspaceId as string,
+          property_id: propertyId as string,
           device_id: event.detail.deviceId,
           ts: new Date(event.detail.ts),
           reading: JSON.stringify(event.detail),

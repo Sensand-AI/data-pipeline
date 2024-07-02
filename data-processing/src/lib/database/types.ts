@@ -9,4 +9,6 @@ export interface DeviceDataTable {
   ts: Date;
   reading: unknown;
   source: string;
+  name: string;
+  type: string;
 }
