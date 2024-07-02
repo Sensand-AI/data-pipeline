@@ -38,7 +38,10 @@ FROM (
         AND property_id = %(propertyId)s
     ORDER BY
         ts DESC
-    LIMIT 1
 ) AS expanded
 GROUP BY
-    ts;
+    ts
+ORDER BY
+	ts DESC
+LIMIT 1;
+
