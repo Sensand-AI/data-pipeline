@@ -16,7 +16,7 @@ export const SERVICE_NAME = "vector-data-uploader";
 export const LAMBDA_FUNCTION_NAME = "VectorDataUploader";
 export const ECR_REPOSITORY_ARN_OUTPUT_NAME =
   "VectorDataUploader:Ecr:RepositoryArn";
-export const LAMBDA_SECURITY_GROUP_ID_OUTPUT_NAME =
+export const VECTOR_DATA_UPLOADER_LAMBDA_SECURITY_GROUP_ID_OUTPUT_NAME =
   "VectorDataUploader:Lambda:SecurityGroupId";
 
 // NOTE: Currently we are dealing with only one event source/detail type

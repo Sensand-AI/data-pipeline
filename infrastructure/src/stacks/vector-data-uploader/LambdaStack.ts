@@ -12,7 +12,7 @@ import {
 import { Architecture, DockerImageCode } from "aws-cdk-lib/aws-lambda";
 import { Queue } from "aws-cdk-lib/aws-sqs";
 import { Construct } from "constructs";
-import { LAMBDA_SECURITY_GROUP_ID_OUTPUT_NAME } from "../../stages/VectorDataUploaderStage";
+import { VECTOR_DATA_UPLOADER_LAMBDA_SECURITY_GROUP_ID_OUTPUT_NAME } from "../../stages/VectorDataUploaderStage";
 
 interface LambdaStackProps extends StackProps {
   vpcId: string;
@@ -84,10 +84,13 @@ export class LambdaStack extends Stack {
 
     new CfnOutput(
       this,
-      LAMBDA_SECURITY_GROUP_ID_OUTPUT_NAME.replace(/:/gi, ""),
+      VECTOR_DATA_UPLOADER_LAMBDA_SECURITY_GROUP_ID_OUTPUT_NAME.replace(
+        /:/gi,
+        "",
+      ),
       {
         value: this.securityGroup.securityGroupId,
-        exportName: LAMBDA_SECURITY_GROUP_ID_OUTPUT_NAME,
+        exportName: VECTOR_DATA_UPLOADER_LAMBDA_SECURITY_GROUP_ID_OUTPUT_NAME,
         description: "VectorDataUploaderStage Lambda Security Group Id",
       },
     );
