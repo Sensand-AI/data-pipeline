@@ -1,9 +1,9 @@
 -- Up Migration
 
-CREATE SCHEMA postgis;
-CREATE EXTENSION postgis SCHEMA postgis;
+CREATE SCHEMA IF NOT EXISTS postgis;
+CREATE EXTENSION IF NOT EXISTS postgis SCHEMA postgis;
 
 
 -- Down Migration
 
-DROP SCHEMA postgis CASCADE;
+DROP SCHEMA IF EXISTS postgis CASCADE;
