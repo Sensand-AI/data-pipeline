@@ -2,7 +2,7 @@
 
 set -euo pipefail
 
-ENVIRONMENT=staging
+ENVIRONMENT=development
 IMAGE_NAME=field-climate
 REPOSITORY=005168020145.dkr.ecr.us-east-1.amazonaws.com
 LAMBDA_PORT=3001
@@ -18,7 +18,7 @@ run_lambda() {
 }
 
 test_lambda() {
-    curl "http://localhost:$LAMBDA_PORT/2015-03-31/functions/function/invocations" -d @events/nnnco.json
+    curl "http://localhost:$LAMBDA_PORT/2015-03-31/functions/function/invocations" -d @events/scheduled-event.json
 }
 
 
