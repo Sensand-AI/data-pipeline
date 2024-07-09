@@ -140,6 +140,7 @@ export class LambdaStack extends Stack {
                   "s3:ListObjects",
                   "s3:GetObject",
                   "s3:GetObjectVersion",
+                  "s3:ListBucket",
                 ],
                 resources: [
                   `arn:aws:s3:::${uploadBucket}/*`,
@@ -154,6 +155,7 @@ export class LambdaStack extends Stack {
 
     // TODO: Check environment variable names
     lambda.addEnvironment("ENVIRONMENT", environment);
+    lambda.addEnvironment("IS_DEV", "False");
     lambda.addEnvironment("NODE_ENV", "production");
     lambda.addEnvironment("DD_TRACE_ENABLED", "true");
     lambda.addEnvironment("DD_APM_ENABLED", "true");
