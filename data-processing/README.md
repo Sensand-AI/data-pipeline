@@ -25,6 +25,14 @@ cd data-processing
 ./scripts/run.sh --test
 ```
 
+* Push to ECR
+
+NOTE: This has been setup to push to staging ECR.
+We will need to change the ECR in the `./scripts/run.sh` file to push to other environments.
+
+```bash
+./scripts/run.sh --push
+```
 ## Events
 
 All sample events are stored in `/events` directory.
