@@ -4,6 +4,7 @@ import { DataProcessingStage } from "./stages/DataProcessingStage";
 import { IngestionStage } from "./stages/IngestionStage";
 import { StorageStage } from "./stages/StorageStage";
 import { QueryingStage } from "./stages/QueryingStage";
+import { VectorDataUploaderStage } from "./stages/VectorDataUploaderStage";
 
 const config = getConfig();
 const app = App.getInstance();
@@ -45,6 +46,15 @@ if (config.environment === "staging" || config.environment === "production") {
       region: config.region,
     },
   });
+
+  new VectorDataUploaderStage(app, "VectorDataUploader", {
+    environment: config.environment,
+    vpcId: config.vpcId,
+    env: {
+      account: config.account,
+      region: config.region,
+    }
+  })
 }
 
 app.synth();
