@@ -21,7 +21,6 @@ test_lambda() {
     curl "http://localhost:$LAMBDA_PORT/2015-03-31/functions/function/invocations" -d @events/nnnco.json
 }
 
-
 if [[ $* == *--push* ]]
 then
     echo "Pushing lambda to $ENVIRONMENT environment."

@@ -4,6 +4,7 @@ import { Fn, Stage, StageProps } from "aws-cdk-lib";
 import { Construct } from "constructs";
 import { DATA_PROCESSING_LAMBDA_SECURITY_GROUP_ID_OUTPUT_NAME } from "./DataProcessingStage";
 import { DATA_QUERYING_LAMBDA_SECURITY_GROUP_ID_OUTPUT_NAME } from "./QueryingStage";
+import { VECTOR_DATA_UPLOADER_LAMBDA_SECURITY_GROUP_ID_OUTPUT_NAME } from "./VectorDataUploaderStage";
 import RdsStack from "../stacks/storage/RdsStack";
 
 export const SERVICE_NAME = "storage";
@@ -34,6 +35,9 @@ export class StorageStage extends Stage {
         // For production, keep it empty and update it after the LambdaStack is created
         Fn.importValue(DATA_PROCESSING_LAMBDA_SECURITY_GROUP_ID_OUTPUT_NAME),
         Fn.importValue(DATA_QUERYING_LAMBDA_SECURITY_GROUP_ID_OUTPUT_NAME),
+        Fn.importValue(
+          VECTOR_DATA_UPLOADER_LAMBDA_SECURITY_GROUP_ID_OUTPUT_NAME,
+        ),
       ],
       databaseCodePath: DATBASE_CODE_PATH,
       tags: this.getTags(props.environment),
