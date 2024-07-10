@@ -1,5 +1,6 @@
 import logging
 import os
+from app.events.eventbridge import EventBridgeEvent
 from app.lib.exceptions import InvalidCRSException
 import botocore
 import signal
@@ -7,6 +8,7 @@ import json
 import sys
 from aws_secretsmanager_caching import SecretCache, SecretCacheConfig 
 from sqlalchemy import create_engine
+from pydantic import ValidationError
 
 from app.lib.geopandas import find_shapefile, get_gdf, write_to_postgis
 from app.lib.s3 import download_from_prefix
@@ -65,7 +67,7 @@ def init_db():
         ENGINE = create_engine(f"postgresql://{user}:{password}@{host}:{port}/{dbname}")
 
 @tracer.wrap(name='lambda_handler')
-def lambda_handler(event, _):
+def lambda_handler(event_raw, _):
     """
     Handles a Lambda event.
 
@@ -80,10 +82,20 @@ def lambda_handler(event, _):
         dict: The output of the Lambda function. Must be JSON serializable.
     """
 
-    logger.info("Payload: received", extra=dict(data={"event": event}))
+    try:
+        event = EventBridgeEvent(**event_raw)
+    except json.JSONDecodeError:
+        logger.error("Payload: invalid JSON", extra=dict(data={"event": event_raw}))
+        return {"statusCode": 400, "body": json.dumps({"message": "Invalid JSON"})}
+    except ValidationError as e:
+        print(e.errors())
+        logger.error("Payload: invalid event", extra=dict(data={"event": event_raw, "error": e.errors()}))
+        return {"statusCode": 400, "body": json.dumps({"message": "Invalid event"})}
+
+
     try:
         init_db()
-        download_directory = download_from_prefix(Config.UPLOAD_BUCKET_PREFIX)
+        download_directory = download_from_prefix(event.detail.prefix)
         shapefile = find_shapefile(download_directory)
         if shapefile is None:
             logger.error("Shapefile: not found", extra=dict(data={"directory": download_directory}))
