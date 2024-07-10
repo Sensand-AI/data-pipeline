@@ -11,7 +11,6 @@
     "workspace_id": "b12b4d55-2c39-4e57-bb56-eecb040eed11",
     "property_id": "e58bd811-338b-495d-b386-53e35099a1d3",
     "boundary_id": "7a247475-81b2-4081-8fbd-25fdcc85f385",
-    "bucket": "tulsi-testing-vector-data-upload",
     "prefix": "shapefile-test/"
   }
 }

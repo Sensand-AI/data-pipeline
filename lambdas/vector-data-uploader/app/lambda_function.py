@@ -95,7 +95,7 @@ def lambda_handler(event_raw, _):
 
     try:
         init_db()
-        download_directory = download_from_prefix(event.detail.prefix, event.detail.bucket)
+        download_directory = download_from_prefix(event.detail.prefix)
         shapefile = find_shapefile(download_directory)
         if shapefile is None:
             logger.error("Shapefile: not found", extra=dict(data={"directory": download_directory}))
