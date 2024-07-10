@@ -17,3 +17,5 @@ boto3==1.34.107  # Amazon Web Services (AWS) SDK for Python
 # Geospatial data analysis libraries
 geopandas==0.14.0  # Extends pandas for geospatial data operations
 
+# Validation
+pydantic==2.8.2

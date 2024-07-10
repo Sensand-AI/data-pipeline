@@ -11,7 +11,10 @@ logging.basicConfig(stream=sys.stdout, level=logging.INFO)
 logger = logging.getLogger(__name__)
 logger.setLevel(logging.INFO)
 
-def download_from_prefix(prefix: str, bucket=Config.UPLOAD_BUCKET):
+def download_from_prefix(prefix: str, bucket: str):
+    if not prefix.endswith('/'):
+        prefix = f"{prefix}/"
+
     local = Config.TMP_DIR / prefix
     if not os.path.exists(local):
         os.makedirs(local)
