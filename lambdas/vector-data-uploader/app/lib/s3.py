@@ -11,7 +11,7 @@ logging.basicConfig(stream=sys.stdout, level=logging.INFO)
 logger = logging.getLogger(__name__)
 logger.setLevel(logging.INFO)
 
-def download_from_prefix(prefix: str, bucket: str):
+def download_from_prefix(prefix: str, bucket = Config.UPLOAD_BUCKET):
     if not prefix.endswith('/'):
         prefix = f"{prefix}/"
 
