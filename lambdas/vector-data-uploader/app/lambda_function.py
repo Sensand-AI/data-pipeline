@@ -1,7 +1,5 @@
 import logging
 import os
-from app.events.eventbridge import EventBridgeEvent
-from app.lib.exceptions import InvalidCRSException
 import botocore
 import signal
 import json
@@ -10,6 +8,8 @@ from aws_secretsmanager_caching import SecretCache, SecretCacheConfig
 from sqlalchemy import create_engine
 from pydantic import ValidationError
 
+from app.events.eventbridge import EventBridgeEvent
+from app.lib.exceptions import InvalidCRSException
 from app.lib.geopandas import find_shapefile, get_gdf, write_to_postgis
 from app.lib.s3 import download_from_prefix
 from app.lib.config import Config
@@ -84,14 +84,10 @@ def lambda_handler(event_raw, _):
 
     try:
         event = EventBridgeEvent(**event_raw)
-    except json.JSONDecodeError:
-        logger.error("Payload: invalid JSON", extra=dict(data={"event": event_raw}))
-        return {"statusCode": 400, "body": json.dumps({"message": "Invalid JSON"})}
     except ValidationError as e:
         print(e.errors())
         logger.error("Payload: invalid event", extra=dict(data={"event": event_raw, "error": e.errors()}))
         return {"statusCode": 400, "body": json.dumps({"message": "Invalid event"})}
-
 
     try:
         init_db()
@@ -104,7 +100,7 @@ def lambda_handler(event_raw, _):
 
         gdf = get_gdf(shapefile)
         logger.info("GeoDataFrame: created", extra=dict(data={"gdf": gdf.head()}))
-        write_to_postgis(gdf, ENGINE)
+        write_to_postgis(gdf, event.detail, ENGINE)
         logger.info("GeoDataFrame: written to DB")
         delete_directory(download_directory)
     except InvalidCRSException as e:
