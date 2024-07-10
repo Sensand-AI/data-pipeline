@@ -5,7 +5,7 @@ set -euo pipefail
 ENVIRONMENT=development
 IMAGE_NAME=field-climate
 REPOSITORY=005168020145.dkr.ecr.us-east-1.amazonaws.com
-LAMBDA_PORT=3001
+LAMBDA_PORT=3002
 
 build_lambda() {
     docker build -t $IMAGE_NAME:latest -f Dockerfile . --platform linux/amd64

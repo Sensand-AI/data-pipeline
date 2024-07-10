@@ -1,7 +1,7 @@
 import { Inject, Injectable, Logger } from "@nestjs/common";
 import { EventBridgeEvent } from "../types/eventbridge";
 import NNNCoSchema from "../schema/nnnco.schema.json";
-// import { K } from "../lib/database/db";
+import { K } from "../lib/database/db";
 import axios from 'axios';
 import { createHmac, sign } from "crypto";
 import stations from "../data/stations.json";
@@ -24,7 +24,7 @@ interface RequestOptions {
 export class EventService {
   private readonly logger = new Logger(EventService.name);
 
-//   constructor(@Inject("kysely") private k: K) {}
+  constructor(@Inject("kysely") private k: K) {}
 
   /**
    * Processes an event from AWS EventBridge
@@ -39,17 +39,20 @@ export class EventService {
       // Retrieve latest station data from field climate
       // Persist into DB -> record structure 
 
-        const date = new Date().toUTCString();
+      const latestRecord = await this.getLastRecord(STATION_ID);
+      console.log(latestRecord);
 
-        const method = 'GET';
-        const path = `/station/${STATION_ID}`;
-      
-        const signature = this.generateHMACSignature(method, path, date, PUBLIC_KEY);
+      const date = new Date().toUTCString();
 
-        const requestOptions = this.createRequestOptions(method, path, date, signature);
+      const method = 'GET';
+      const path = `/station/${STATION_ID}`;
+    
+      const signature = this.generateHMACSignature(method, path, date, PUBLIC_KEY);
 
-        const stationData = await this.retrieveStationData(requestOptions);
-        console.log(stationData);
+      const requestOptions = this.createRequestOptions(method, path, date, signature);
+
+      const stationData = await this.retrieveStationData(requestOptions);
+      console.log(stationData);
     
     } else {
       // Based on event bus rules, we should never get here
@@ -77,9 +80,13 @@ export class EventService {
   }
 
   private async retrieveStationData(requestOptions: RequestOptions ) {
-  await axios.request(requestOptions).then(async (res) => {
-      this.logger.log(res.data)
-      return res.data;
-  });
+    await axios.request(requestOptions).then(async (res) => {
+        this.logger.log(res.data)
+        return res.data;
+    });
+  }
+
+  private async getLastRecord(stationId: string) {
+    return await this.k.selectFrom('partman.device_data').selectAll().where('device_id', '=', stationId).orderBy('ts desc').executeTakeFirst();
   }
 }

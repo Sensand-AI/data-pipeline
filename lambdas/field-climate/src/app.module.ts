@@ -2,6 +2,7 @@ import { Module } from "@nestjs/common";
 import { EventModule } from "./event/event.module";
 import { LoggerModule } from "nestjs-pino";
 import { EventService } from "./event/event.service";
+import { KYSELY_PROVIDER } from "./lib/providers/kysely.provider";
 
 @Module({
   imports: [LoggerModule.forRoot({
@@ -17,6 +18,6 @@ import { EventService } from "./event/event.service";
       },
     },
   }), EventModule],
-  providers: [EventService],
+  providers: [EventService, KYSELY_PROVIDER],
 })
 export class AppModule {}
