@@ -2,11 +2,14 @@ import os
 import json
 import logging
 import geopandas as gpd
-from .exceptions import InvalidCRSException
 from sqlalchemy import engine
 from sqlalchemy.dialects.postgresql import JSONB
 from pathlib import Path
 
+from .exceptions import InvalidCRSException
+from app.events.events import VectorDataUploaderDetail
+
+# TODO: Make this configurable
 TABLE_NAME = 'feature'
 SCHEMA_NAME = 'postgis'
 
@@ -55,7 +58,7 @@ def get_gdf(path: str) -> gpd.GeoDataFrame:
 
     return transformed_gdf
 
-def write_to_postgis(gdf: gpd.GeoDataFrame, engine: engine.Engine):
+def write_to_postgis(gdf: gpd.GeoDataFrame, event: VectorDataUploaderDetail, engine: engine.Engine):
     """
     Writes the GeoDataFrame to a PostGIS table.
 
@@ -64,6 +67,10 @@ def write_to_postgis(gdf: gpd.GeoDataFrame, engine: engine.Engine):
     - table_name (str): The name of the table to write to.
     - connection_string (str): The connection string to the PostGIS database.
     """
+
+    gdf['workspace_id'] = event.workspace_id
+    gdf['property_id'] = event.property_id
+    gdf['boundary_id'] = event.boundary_id
 
     gdf.to_postgis(TABLE_NAME, engine, schema=SCHEMA_NAME, if_exists="append", index=True, dtype={"metadata": JSONB})
 
