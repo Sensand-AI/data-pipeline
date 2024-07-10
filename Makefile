@@ -21,6 +21,10 @@ reset-db:
 data-processing-lambda:
 	docker-compose up data-processing --build -d
 
+## vector-data-uploader: Runs vector data uploader
+vector-data-uploader:
+	docker-compose up vector-data-uploader --build -d
+
 ## stop: Stop
 stop:
 	docker-compose stop
