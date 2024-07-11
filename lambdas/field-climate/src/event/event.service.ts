@@ -10,7 +10,8 @@ import Ajv from "ajv";
 
 const ajv = new Ajv({ allErrors: true });
 
-const STATION_ID = '0020AFDF';
+const TOORADIN_STATION_ID = '0020AFDF';
+const stationIds = [TOORADIN_STATION_ID];
 const PUBLIC_KEY = process.env.FIELD_CLIMATE_PUBLIC_KEY;
 const PRIVATE_KEY = process.env.FIELD_CLIMATE_PRIVATE_KEY;
 const FIELD_CLIMATE_BASE_URL = process.env.FIELD_CLIMATE_BASE_URL;
@@ -28,13 +29,13 @@ interface RequestOptions {
 const environment = process.env.ENVIRONMENT as "staging" | "production" | "development";
 const ENV_CONFIG = {
   development: {
-    [STATION_ID]: {
+    [TOORADIN_STATION_ID]: {
       workspaceId: "01904d21-2b10-760c-8d28-7ca9541e514f",
       propertyId: "019051ed-01a9-7c78-9c77-e720d763418f",
     },
   },
   staging: {
-    [STATION_ID]: {
+    [TOORADIN_STATION_ID]: {
       workspaceId: "018d0aad-cb52-78ec-82e0-8c955c781ea4",
       propertyId: "018d9a67-e583-7dc6-af3d-9bdb398b0f0b",
     },
@@ -63,41 +64,51 @@ export class EventService {
     if (
       event.source === "aws.events" 
     ) {
-      const { workspaceId, propertyId } = CONFIG[STATION_ID] || {};
-      if (!workspaceId || !propertyId) {
-        throw new Error(`WorkspaceId or PropertyId not found for deviceId: ${STATION_ID}`);
+      for (const station in stationIds) {
+        const STATION_ID = stationIds[station];
+
+        const { workspaceId, propertyId } = CONFIG[STATION_ID] || {};
+        if (!workspaceId || !propertyId) {
+          throw new Error(`WorkspaceId or PropertyId not found for deviceId: ${STATION_ID}`);
+        }
+  
+        const latestRecord = await this.getLastRecord(STATION_ID);
+  
+        const date = new Date().toUTCString();
+  
+        const method = 'GET';
+        const path = `/station/${STATION_ID}`;
+      
+        const signature = this.generateHMACSignature(method, path, date, PUBLIC_KEY);
+  
+        const requestOptions = this.createRequestOptions(method, path, date, signature);
+  
+        const stationData: StationData = await this.retrieveStationData(requestOptions);
+  
+        const currentTs = new Date(stationData.dates.last_communication).getTime()
+        const previousTs = new Date(latestRecord.ts).getTime()
+
+        if (
+          latestRecord === undefined ||
+          (latestRecord &&  currentTs !== previousTs) 
+          ) {
+          await this.k
+          .insertInto("partman.device_data")
+          .values({
+            workspace_id: workspaceId as string,
+            property_id: propertyId as string,
+            device_id: TOORADIN_STATION_ID,
+            ts: new Date(stationData.dates.last_communication),
+            reading: JSON.stringify(stationData),
+            source: 'FieldClimate',
+            name: stationData.info.device_name,
+            type: 'iMetos',
+          })
+          .returningAll()
+          .execute();
+        }
+      
       }
-
-      const latestRecord = await this.getLastRecord(STATION_ID);
-
-      const date = new Date().toUTCString();
-
-      const method = 'GET';
-      const path = `/station/${STATION_ID}`;
-    
-      const signature = this.generateHMACSignature(method, path, date, PUBLIC_KEY);
-
-      const requestOptions = this.createRequestOptions(method, path, date, signature);
-
-      const stationData: StationData = await this.retrieveStationData(requestOptions);
-
-      if ((latestRecord && stationData.dates.last_communication < latestRecord.ts.toString()) || latestRecord === undefined) {
-        await this.k
-        .insertInto("partman.device_data")
-        .values({
-          workspace_id: workspaceId as string,
-          property_id: propertyId as string,
-          device_id: STATION_ID,
-          ts: new Date(stationData.dates.last_communication),
-          reading: JSON.stringify(stationData),
-          source: 'FieldClimate',
-          name: stationData.info.device_name,
-          type: 'iMetos',
-        })
-        .returningAll()
-        .execute();
-      }
-    
     } else {
       // Based on event bus rules, we should never get here
       throw new Error(
