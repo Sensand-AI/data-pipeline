@@ -1,4 +1,4 @@
-import { EventDetailType, NNNCOReadyToProcessEventData } from "./events";
+import { EventDetailType } from "./events";
 
 export interface EventBridgeEvent {
   version: string;
@@ -9,5 +9,5 @@ export interface EventBridgeEvent {
   time: string;
   region: string;
   resources: any[];
-  detail: NNNCOReadyToProcessEventData;
+  detail: any;
 }

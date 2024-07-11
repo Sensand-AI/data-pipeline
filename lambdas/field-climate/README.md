@@ -2,7 +2,7 @@
 
 * `cd` into the project directory
 ```bash
-cd data-processing
+cd field-climate
 ```
 
 * Run locally

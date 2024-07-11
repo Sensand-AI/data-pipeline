@@ -1,11 +1,4 @@
 export enum EventDetailType {
-  NNNCOReadyToProcess = "data-processing.NNNCO.readyToProcess",
+  ScheduledEvent = "Scheduled Event",
 }
 
-export type NNNCOReadyToProcessEventData = {
-  deviceId: string;
-  ts: string;
-  readingList: unknown[];
-  deviceName: string;
-  deviceType: string;
-};
