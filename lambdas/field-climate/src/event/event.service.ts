@@ -4,7 +4,6 @@ import FieldClimateSchema from "../schema/field-climate.schema.json";
 import { K } from "../lib/database/db";
 import axios from 'axios';
 import { createHmac, sign } from "crypto";
-import stations from "../data/stations.json";
 import { StationData} from "./types";
 import Ajv from "ajv";
 
@@ -72,6 +71,7 @@ export class EventService {
           throw new Error(`WorkspaceId or PropertyId not found for deviceId: ${STATION_ID}`);
         }
   
+        // Get latest record from DB
         const latestRecord = await this.getLastRecord(STATION_ID);
   
         const date = new Date().toUTCString();
