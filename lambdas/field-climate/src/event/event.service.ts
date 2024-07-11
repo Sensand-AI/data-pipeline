@@ -34,7 +34,7 @@ const ENV_CONFIG = {
     },
   },
   staging: {
-    ["A81758FFFE059875"]: {
+    [STATION_ID]: {
       workspaceId: "018d0aad-cb52-78ec-82e0-8c955c781ea4",
       propertyId: "018d9a67-e583-7dc6-af3d-9bdb398b0f0b",
     },
