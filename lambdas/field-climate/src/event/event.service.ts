@@ -83,7 +83,8 @@ export class EventService {
   
         const requestOptions = this.createRequestOptions(method, path, date, signature);
   
-        const stationData: StationData = await this.retrieveStationData(requestOptions);
+        const stationData: StationData = await this.retrieveStationData(requestOptions, STATION_ID);
+        if (!stationData) continue;
   
         const currentTs = new Date(stationData.dates.last_communication).getTime()
         const previousTs = new Date(latestRecord.ts).getTime()
@@ -134,13 +135,16 @@ export class EventService {
     }
   }
 
-  private async retrieveStationData(requestOptions: RequestOptions ) {
+  private async retrieveStationData(requestOptions: RequestOptions, stationId: string ) {
     return await axios.request(requestOptions).then(async (res) => {
       if (res.data) {
         const data = res.data as StationData;
           this.validateFieldClimatePayload(data)
           return data;
         }
+    }).catch((error) => {
+      this.logger.error({message: 'Unable to retrieve station data', stationId, error});
+      return null;
     });
   }
 
