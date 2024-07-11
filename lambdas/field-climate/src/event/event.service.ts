@@ -1,10 +1,14 @@
 import { Inject, Injectable, Logger } from "@nestjs/common";
 import { EventBridgeEvent } from "../types/eventbridge";
-import NNNCoSchema from "../schema/nnnco.schema.json";
+import FieldClimateSchema from "../schema/field-climate.schema.json";
 import { K } from "../lib/database/db";
 import axios from 'axios';
 import { createHmac, sign } from "crypto";
 import stations from "../data/stations.json";
+import { StationData} from "./types";
+import Ajv from "ajv";
+
+const ajv = new Ajv({ allErrors: true });
 
 const STATION_ID = '0020AFDF';
 const PUBLIC_KEY = process.env.FIELD_CLIMATE_PUBLIC_KEY;
@@ -21,6 +25,31 @@ interface RequestOptions {
   }
 }
 
+const environment = process.env.ENVIRONMENT as "staging" | "production" | "development";
+const ENV_CONFIG = {
+  development: {
+    [STATION_ID]: {
+      workspaceId: "01904d21-2b10-760c-8d28-7ca9541e514f",
+      propertyId: "019051ed-01a9-7c78-9c77-e720d763418f",
+    },
+  },
+  staging: {
+    ["A81758FFFE059875"]: {
+      workspaceId: "018d0aad-cb52-78ec-82e0-8c955c781ea4",
+      propertyId: "018d9a67-e583-7dc6-af3d-9bdb398b0f0b",
+    },
+  },
+  // TODO: Update when deploying to production
+  production: {
+  },
+};
+
+const CONFIG = ENV_CONFIG[environment];
+if (!CONFIG) {
+  throw new Error(`Environment ${environment} not supported`);
+}
+
+@Injectable()
 export class EventService {
   private readonly logger = new Logger(EventService.name);
 
@@ -34,13 +63,12 @@ export class EventService {
     if (
       event.source === "aws.events" 
     ) {
-      // Loop through all stations
-      // Retrieve lasts stations last record from DB
-      // Retrieve latest station data from field climate
-      // Persist into DB -> record structure 
+      const { workspaceId, propertyId } = CONFIG[STATION_ID] || {};
+      if (!workspaceId || !propertyId) {
+        throw new Error(`WorkspaceId or PropertyId not found for deviceId: ${STATION_ID}`);
+      }
 
       const latestRecord = await this.getLastRecord(STATION_ID);
-      console.log(latestRecord);
 
       const date = new Date().toUTCString();
 
@@ -51,8 +79,24 @@ export class EventService {
 
       const requestOptions = this.createRequestOptions(method, path, date, signature);
 
-      const stationData = await this.retrieveStationData(requestOptions);
-      console.log(stationData);
+      const stationData: StationData = await this.retrieveStationData(requestOptions);
+
+      if ((latestRecord && stationData.dates.last_communication < latestRecord.ts.toString()) || latestRecord === undefined) {
+        await this.k
+        .insertInto("partman.device_data")
+        .values({
+          workspace_id: workspaceId as string,
+          property_id: propertyId as string,
+          device_id: STATION_ID,
+          ts: new Date(stationData.dates.last_communication),
+          reading: JSON.stringify(stationData),
+          source: 'FieldClimate',
+          name: stationData.info.device_name,
+          type: 'iMetos',
+        })
+        .returningAll()
+        .execute();
+      }
     
     } else {
       // Based on event bus rules, we should never get here
@@ -80,13 +124,35 @@ export class EventService {
   }
 
   private async retrieveStationData(requestOptions: RequestOptions ) {
-    await axios.request(requestOptions).then(async (res) => {
-        this.logger.log(res.data)
-        return res.data;
+    return await axios.request(requestOptions).then(async (res) => {
+      if (res.data) {
+        const data = res.data as StationData;
+          this.validateFieldClimatePayload(data)
+          return data;
+        }
     });
   }
 
   private async getLastRecord(stationId: string) {
     return await this.k.selectFrom('partman.device_data').selectAll().where('device_id', '=', stationId).orderBy('ts desc').executeTakeFirst();
+  }
+
+  private validateFieldClimatePayload(data: StationData) {
+    const validate = ajv.compile(FieldClimateSchema);
+    const valid = validate(data);
+
+    if (valid) {
+      this.logger.log({
+        message: "Valid event",
+        payload: data,
+      });
+    } else {
+      this.logger.error({
+        message: "Invalid event",
+        payload: data,
+        errors: validate.errors,
+      });
+      throw new Error("Invalid event");
+    }
   }
 }
