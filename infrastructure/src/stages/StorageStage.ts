@@ -30,15 +30,25 @@ export class StorageStage extends Stage {
 
     new RdsStack(this, "DataPipelineRdsStack", {
       vpcId: props.vpcId,
-      securityGroupIds: [
-        // NOTE: This is only created after the LambdaStack is created
-        // For production, keep it empty and update it after the LambdaStack is created
-        Fn.importValue(DATA_PROCESSING_LAMBDA_SECURITY_GROUP_ID_OUTPUT_NAME),
-        Fn.importValue(DATA_QUERYING_LAMBDA_SECURITY_GROUP_ID_OUTPUT_NAME),
-        Fn.importValue(
-          VECTOR_DATA_UPLOADER_LAMBDA_SECURITY_GROUP_ID_OUTPUT_NAME,
-        ),
-      ],
+      securityGroupIds:
+        props.environment === "production"
+          ? [
+              Fn.importValue(
+                DATA_PROCESSING_LAMBDA_SECURITY_GROUP_ID_OUTPUT_NAME,
+              ),
+              // TODO: Add once other lambdas are deployed
+            ]
+          : [
+              Fn.importValue(
+                DATA_PROCESSING_LAMBDA_SECURITY_GROUP_ID_OUTPUT_NAME,
+              ),
+              Fn.importValue(
+                DATA_QUERYING_LAMBDA_SECURITY_GROUP_ID_OUTPUT_NAME,
+              ),
+              Fn.importValue(
+                VECTOR_DATA_UPLOADER_LAMBDA_SECURITY_GROUP_ID_OUTPUT_NAME,
+              ),
+            ],
       databaseCodePath: DATBASE_CODE_PATH,
       tags: this.getTags(props.environment),
     });
