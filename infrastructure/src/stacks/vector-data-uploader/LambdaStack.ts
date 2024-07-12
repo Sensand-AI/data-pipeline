@@ -156,15 +156,25 @@ export class LambdaStack extends Stack {
       },
     );
 
-    // TODO: Check environment variable names
-    lambda.addEnvironment("ENVIRONMENT", environment);
-    lambda.addEnvironment("IS_DEV", "False");
-    lambda.addEnvironment("NODE_ENV", "production");
+    // Set the Datadog environment variables.
     lambda.addEnvironment("DD_TRACE_ENABLED", "true");
     lambda.addEnvironment("DD_APM_ENABLED", "true");
     lambda.addEnvironment("DD_API_KEY_SECRET_ARN", datadogApiKeySecretArn);
     lambda.addEnvironment("DD_SITE", "datadoghq.com");
     lambda.addEnvironment("DD_SERVICE", serviceName);
+    lambda.addEnvironment("DD_ENV", environment);
+    // Set the log level to DEBUG in the staging environment.
+    // This is useful for debugging the Datadog Lambda extension.
+    if (environment === "staging") {
+      lambda.addEnvironment("DD_LOG_LEVEL", "WARN");
+    } else {
+      lambda.addEnvironment("DD_LOG_LEVEL", "ERROR");
+    }
+
+    // Set the lambda environment variables.
+    lambda.addEnvironment("NODE_ENV", "production");
+    lambda.addEnvironment("ENVIRONMENT", environment);
+    lambda.addEnvironment("IS_DEV", "False");
     lambda.addEnvironment(
       "VECTOR_DATA_UPLOADER_DB_PROXY_ENDPOINT",
       databaseEndpoint,
@@ -174,14 +184,6 @@ export class LambdaStack extends Stack {
       databaseSecretName,
     );
     lambda.addEnvironment("VECTOR_DATA_UPLOADER_S3_BUCKET", uploadBucket);
-
-    // Set the log level to DEBUG in the staging environment.
-    // This is useful for debugging the Datadog Lambda extension.
-    if (environment === "staging") {
-      lambda.addEnvironment("DD_LOG_LEVEL", "WARN");
-    } else {
-      lambda.addEnvironment("DD_LOG_LEVEL", "ERROR");
-    }
 
     this.addEventSource(props.eventSource, lambda);
   }

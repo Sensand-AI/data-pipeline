@@ -135,16 +135,13 @@ export class LambdaStack extends Stack {
       },
     );
 
-    lambda.addEnvironment("ENVIRONMENT", environment);
-    lambda.addEnvironment("NODE_ENV", "production");
+    // Set the Datadog environment variables.
     lambda.addEnvironment("DD_TRACE_ENABLED", "true");
     lambda.addEnvironment("DD_APM_ENABLED", "true");
     lambda.addEnvironment("DD_API_KEY_SECRET_ARN", datadogApiKeySecretArn);
     lambda.addEnvironment("DD_SITE", "datadoghq.com");
     lambda.addEnvironment("DD_SERVICE", serviceName);
-    lambda.addEnvironment("DB_CREDENTIALS_SECRET_NAME", databaseSecretName);
-    lambda.addEnvironment("DB_PROXY_ENDPOINT", databaseEndpoint);
-
+    lambda.addEnvironment("DD_ENV", environment);
     // Set the log level to DEBUG in the staging environment.
     // This is useful for debugging the Datadog Lambda extension.
     if (environment === "staging") {
@@ -152,6 +149,12 @@ export class LambdaStack extends Stack {
     } else {
       lambda.addEnvironment("DD_LOG_LEVEL", "ERROR");
     }
+
+    // Set the lambda environment variables.
+    lambda.addEnvironment("ENVIRONMENT", environment);
+    lambda.addEnvironment("NODE_ENV", "production");
+    lambda.addEnvironment("DB_CREDENTIALS_SECRET_NAME", databaseSecretName);
+    lambda.addEnvironment("DB_PROXY_ENDPOINT", databaseEndpoint);
 
     this.addEventSource(props.eventSource, lambda);
   }
