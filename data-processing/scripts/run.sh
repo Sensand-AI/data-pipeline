@@ -6,6 +6,14 @@ ENVIRONMENT=staging
 IMAGE_NAME=data-processing
 REPOSITORY=005168020145.dkr.ecr.us-east-1.amazonaws.com
 LAMBDA_PORT=3001
+AWS_PROFILE=senstag
+
+if [[ $* == *--production* ]]
+then
+    ENVIRONMENT=production
+    AWS_PROFILE=senprod
+    REPOSITORY=914193799137.dkr.ecr.us-east-1.amazonaws.com
+fi
 
 build_lambda() {
     docker build -t $IMAGE_NAME:latest -f Dockerfile . --platform linux/amd64
@@ -26,7 +34,7 @@ then
     echo "Pushing lambda to $ENVIRONMENT environment."
     build_lambda
 
-    aws-vault exec senstag -- aws ecr get-login-password --region us-east-1 | \
+    aws-vault exec $AWS_PROFILE -- aws ecr get-login-password --region us-east-1 | \
         docker login --username AWS --password-stdin $REPOSITORY
     docker tag $IMAGE_NAME:latest $REPOSITORY/$IMAGE_NAME:latest
     docker push $REPOSITORY/$IMAGE_NAME:latest
