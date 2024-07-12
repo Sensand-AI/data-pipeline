@@ -36,6 +36,9 @@ export class StorageStage extends Stage {
               Fn.importValue(
                 DATA_PROCESSING_LAMBDA_SECURITY_GROUP_ID_OUTPUT_NAME,
               ),
+              Fn.importValue(
+                DATA_QUERYING_LAMBDA_SECURITY_GROUP_ID_OUTPUT_NAME,
+              ),
               // TODO: Add once other lambdas are deployed
             ]
           : [
