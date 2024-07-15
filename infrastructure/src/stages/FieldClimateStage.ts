@@ -10,6 +10,7 @@ import {
 import DatadogApiKeySecretStack from "../stacks/common/DatadogApiKeySecretStack";
 import EcrStack from "../stacks/common/EcrStack";
 import { LambdaStack } from "../stacks/field-climate/LambdaStack";
+import { INGESTION_EVENT_BUS_ARN_OUTPUT_NAME } from "./IngestionStage";
 
 export const SERVICE_NAME = "field-climate";
 export const LAMBDA_FUNCTION_NAME = "FieldClimate";
@@ -68,6 +69,11 @@ export class FieldClimateStage extends Stage {
       },
       tags: this.getTags(props.environment),
       env: this.getEnvProps(props),
+      eventSource: {
+        eventBus: {
+          arn: Fn.importValue(INGESTION_EVENT_BUS_ARN_OUTPUT_NAME),
+        },
+      },
     });
 
     new CfnOutput(fieldClimateLambda, "FieldClimateLambdaFunctionArn", {

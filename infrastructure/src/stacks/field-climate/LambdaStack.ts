@@ -10,6 +10,9 @@ import {
 import { Architecture, DockerImageCode } from "aws-cdk-lib/aws-lambda";
 import { Construct } from "constructs";
 import { FIELD_CLIMATE_LAMBDA_SECURITY_GROUP_ID_OUTPUT_NAME } from "../../stages/FieldClimateStage";
+import { EventBus, Rule, Schedule } from "aws-cdk-lib/aws-events";
+import { Queue } from "aws-cdk-lib/aws-sqs";
+import * as targets from "aws-cdk-lib/aws-events-targets";
 
 interface LambdaStackProps extends StackProps {
   vpcId: string;
@@ -28,6 +31,11 @@ interface LambdaStackProps extends StackProps {
     repositoryName: string;
     repositoryArn: string;
     imageTag: string;
+  };
+  eventSource: {
+    eventBus: {
+      arn: string;
+    };
   };
 }
 
@@ -146,7 +154,32 @@ export class LambdaStack extends Stack {
     } else {
       this._lambda.addEnvironment("DD_LOG_LEVEL", "ERROR");
     }
-    // TODO: create an output
+   
+    this.addEventSource(props.eventSource, this._lambda);
+  }
+
+  private addEventSource(
+    {
+      eventBus: { arn: eventBusArn },
+    }: LambdaStackProps["eventSource"],
+    fn: LambdaFunctionWithContainer,
+  ) {
+    const eventBus = EventBus.fromEventBusArn(this, "EventBus", eventBusArn);
+
+    const rule = new Rule(this, "FieldClimateScheduleRule", {
+      eventBus: eventBus,
+      schedule: Schedule.rate(Duration.minutes(10))
+    });
+
+    const queue = new Queue(this, "FieldClimateDeadLetterQueue");
+
+    rule.addTarget(
+      new targets.LambdaFunction(fn, {
+        deadLetterQueue: queue,
+        maxEventAge: Duration.hours(2),
+        retryAttempts: 5,
+      }),
+    );
   }
 
   get lambda(): LambdaFunctionWithContainer {
