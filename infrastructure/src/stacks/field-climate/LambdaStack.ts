@@ -10,7 +10,7 @@ import {
 import { Architecture, DockerImageCode } from "aws-cdk-lib/aws-lambda";
 import { Construct } from "constructs";
 import { FIELD_CLIMATE_LAMBDA_SECURITY_GROUP_ID_OUTPUT_NAME } from "../../stages/FieldClimateStage";
-import { EventBus, Rule, Schedule } from "aws-cdk-lib/aws-events";
+import { Rule, Schedule } from "aws-cdk-lib/aws-events";
 import { Queue } from "aws-cdk-lib/aws-sqs";
 import * as targets from "aws-cdk-lib/aws-events-targets";
 
@@ -146,6 +146,8 @@ export class LambdaStack extends Stack {
       databaseSecretName,
     );
     this._lambda.addEnvironment("DB_PROXY_ENDPOINT", databaseEndpoint);
+    this._lambda.addEnvironment("FIELD_CLIMATE_PUBLIC_KEY", databaseEndpoint);
+    this._lambda.addEnvironment("FIELD_CLIMATE_PRIVATE_KEY", databaseEndpoint);
 
     // Set the log level to DEBUG in the staging environment.
     // This is useful for debugging the Datadog Lambda extension.
@@ -155,19 +157,14 @@ export class LambdaStack extends Stack {
       this._lambda.addEnvironment("DD_LOG_LEVEL", "ERROR");
     }
    
-    this.addEventSource(props.eventSource, this._lambda);
+    this.addEventSource(this._lambda);
   }
 
   private addEventSource(
-    {
-      eventBus: { arn: eventBusArn },
-    }: LambdaStackProps["eventSource"],
     fn: LambdaFunctionWithContainer,
   ) {
-    const eventBus = EventBus.fromEventBusArn(this, "EventBus", eventBusArn);
 
     const rule = new Rule(this, "FieldClimateScheduleRule", {
-      eventBus: eventBus,
       schedule: Schedule.rate(Duration.minutes(10))
     });
 
