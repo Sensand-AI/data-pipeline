@@ -13,7 +13,7 @@ const TOORADIN_STATION_ID = '0020AFDF';
 const stationIds = [TOORADIN_STATION_ID];
 const PUBLIC_KEY = process.env.FIELD_CLIMATE_PUBLIC_KEY;
 const PRIVATE_KEY = process.env.FIELD_CLIMATE_PRIVATE_KEY;
-const FIELD_CLIMATE_BASE_URL = process.env.FIELD_CLIMATE_BASE_URL;
+const FIELD_CLIMATE_BASE_URL = 'https://api.fieldclimate.com/v2/';
 
 interface RequestOptions {
   method: string;
