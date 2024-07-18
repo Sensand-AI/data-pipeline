@@ -11,13 +11,18 @@ import DatadogApiKeySecretStack from "../stacks/common/DatadogApiKeySecretStack"
 import EcrStack from "../stacks/common/EcrStack";
 import { LambdaStack } from "../stacks/field-climate/LambdaStack";
 import { INGESTION_EVENT_BUS_ARN_OUTPUT_NAME } from "./IngestionStage";
+import SecretsStack  from "../stacks/common/SecretsStack";
 
 export const SERVICE_NAME = "field-climate";
 export const LAMBDA_FUNCTION_NAME = "FieldClimate";
 export const ECR_REPOSITORY_ARN_OUTPUT_NAME = "FieldClimate:Ecr:RepositoryArn";
 export const FIELD_CLIMATE_LAMBDA_SECURITY_GROUP_ID_OUTPUT_NAME =
   "FieldClimate:Lambda:SecurityGroupId";
-
+export const SECRETS_PREFIX = `${SERVICE_NAME}`;
+export const SECRETS = [
+    'FIELD_CLIMATE_PUBLIC_KEY',
+    'FIELD_CLIMATE_PRIVATE_KEY',
+];
 export interface FieldClimateStageProps extends StageProps {
   environment: AppConfig["environment"];
   vpcId: AppConfig["vpcId"];
@@ -34,6 +39,14 @@ export class FieldClimateStage extends Stage {
       repositoryArnOutputName: ECR_REPOSITORY_ARN_OUTPUT_NAME,
       tags: this.getTags(props.environment),
       env: this.getEnvProps(props),
+    });
+
+    new SecretsStack(this, "SecretsStack", {
+        buildkiteRoleArn: Fn.importValue("BuildkiteRoleArn"),
+        secretsPrefix: SECRETS_PREFIX,
+        secrets: SECRETS,
+        tags: this.getTags(props.environment),
+        env: this.getEnvProps(props),
     });
 
     const datadogApiKeySecret = new DatadogApiKeySecretStack(
@@ -54,6 +67,10 @@ export class FieldClimateStage extends Stage {
       datadogApiKeySecretArn: datadogApiKeySecret.apiKeySecret.secret.secretArn,
       datadogApiKeySecretKeyArn:
         datadogApiKeySecret.apiKeySecret.secretsCustomerManagedKey.key.keyArn,
+      fieldClimatePublicApiKeySecretArn: Fn.importValue('SecretsStackSecretFieldClimatePublicKeyCustomerManagedKeyKeyAliasArn'),
+      fieldClimatePublicApiKeySecretKeyArn: Fn.importValue('SecretsStackSecretFieldClimatePublicKeyCustomerManagedKeyKeyArn'),
+      fieldClimatePrivateApiKeySecretArn: Fn.importValue('SecretsStackSecretFieldClimatePrivateKeyCustomerManagedKeyKeyAliasArn'),
+      fieldClimatePrivateApiKeySecretKeyArn: Fn.importValue('SecretsStackSecretFieldClimatePrivateKeyCustomerManagedKeyKeyArn'),
       ecrRepository: {
         repositoryName: SERVICE_NAME,
         repositoryArn: Fn.importValue(ECR_REPOSITORY_ARN_OUTPUT_NAME),
