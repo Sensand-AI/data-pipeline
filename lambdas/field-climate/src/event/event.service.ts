@@ -103,7 +103,7 @@ export class EventService {
             reading: JSON.stringify(stationData),
             source: 'FieldClimate',
             name: stationData.info.device_name,
-            type: 'iMetos',
+            type: stationData.info.device_name,
           })
           .returningAll()
           .execute();
