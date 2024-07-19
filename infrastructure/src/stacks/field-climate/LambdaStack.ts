@@ -37,11 +37,6 @@ interface LambdaStackProps extends StackProps {
     repositoryArn: string;
     imageTag: string;
   };
-  eventSource: {
-    eventBus: {
-      arn: string;
-    };
-  };
 }
 
 export class LambdaStack extends Stack {
