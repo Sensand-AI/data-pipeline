@@ -6,13 +6,13 @@ import axios from 'axios';
 import { createHmac, sign } from "crypto";
 import { StationData} from "./types";
 import Ajv from "ajv";
+import { SecretsManager } from 'aws-sdk';
 
 const ajv = new Ajv({ allErrors: true });
 
 const TOORADIN_STATION_ID = '0020AFDF';
 const stationIds = [TOORADIN_STATION_ID];
-const PUBLIC_KEY = process.env.FIELD_CLIMATE_PUBLIC_KEY;
-const PRIVATE_KEY = process.env.FIELD_CLIMATE_PRIVATE_KEY;
+
 const FIELD_CLIMATE_BASE_URL = 'https://api.fieldclimate.com/v2/';
 
 interface RequestOptions {
@@ -63,6 +63,32 @@ export class EventService {
     if (
       event.source === "aws.events" 
     ) {
+      let PUBLIC_KEY;
+      let PRIVATE_KEY;
+
+      if (environment !== 'development') {
+        const secretsManager = new SecretsManager();
+
+        const publicSecretArn = process.env.FIELD_CLIMATE_PUBLIC_KEY_ARN;
+        if (!publicSecretArn) {
+            throw new Error('Secret ARN not provided in environment variables');
+        }
+        const publicSecret = await secretsManager.getSecretValue({ SecretId: publicSecretArn }).promise();
+        const PUBLIC_KEY = publicSecret.SecretString;
+
+        const privateSecretArn = process.env.FIELD_CLIMATE_PRIVATE_KEY_ARN;
+        if (!privateSecretArn) {
+            throw new Error('Secret ARN not provided in environment variables');
+        }
+
+        const privateSecret = await secretsManager.getSecretValue({ SecretId: privateSecretArn }).promise();
+        const PRIVATE_KEY = privateSecret.SecretString;
+
+      } else {
+        PUBLIC_KEY = process.env.FIELD_CLIMATE_PUBLIC_KEY;
+        PRIVATE_KEY = process.env.FIELD_CLIMATE_PRIVATE_KEY;
+      }
+      
       for (const station in stationIds) {
         const STATION_ID = stationIds[station];
 
@@ -79,9 +105,9 @@ export class EventService {
         const method = 'GET';
         const path = `/station/${STATION_ID}`;
       
-        const signature = this.generateHMACSignature(method, path, date, PUBLIC_KEY);
+        const signature = this.generateHMACSignature(method, path, date, PUBLIC_KEY, PRIVATE_KEY);
   
-        const requestOptions = this.createRequestOptions(method, path, date, signature);
+        const requestOptions = this.createRequestOptions(method, path, date, signature, PUBLIC_KEY);
   
         const stationData: StationData = await this.retrieveStationData(requestOptions, STATION_ID);
         if (!stationData) continue;
@@ -118,18 +144,18 @@ export class EventService {
     }
   }
 
-  private generateHMACSignature(method: string, path: string, timestamp: string, publicKey: string) {
+  private generateHMACSignature(method: string, path: string, timestamp: string, publicKey: string, privateKey: string) {
     const hashString = method + path + timestamp + publicKey;
-    return createHmac('sha256', PRIVATE_KEY).update(hashString).digest('hex');
+    return createHmac('sha256', privateKey).update(hashString).digest('hex');
   }
 
-  private createRequestOptions(method: string, path: string, date: string, signature: string) {
+  private createRequestOptions(method: string, path: string, date: string, signature: string, publicKey: string) {
     return {
         method,
         url: FIELD_CLIMATE_BASE_URL + path,
         headers: {
             Accept: "application/json",
-            Authorization: `hmac ${PUBLIC_KEY}:${signature}`,
+            Authorization: `hmac ${publicKey}:${signature}`,
             'Request-Date': date
         },
     }

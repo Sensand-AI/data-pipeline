@@ -25,6 +25,7 @@
     "@nestjs/platform-express": "^10.3.6",
     "ajv": "^8.14.0",
     "aws-lambda": "^1.0.7",
+    "aws-sdk": "^2.1659.0",
     "axios": "^1.7.2",
     "crypto-js": "^4.2.0",
     "datadog-lambda-js": "^9.112.0",
