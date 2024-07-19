@@ -13,7 +13,6 @@ import { FIELD_CLIMATE_LAMBDA_SECURITY_GROUP_ID_OUTPUT_NAME } from "../../stages
 import { Rule, Schedule } from "aws-cdk-lib/aws-events";
 import { Queue } from "aws-cdk-lib/aws-sqs";
 import * as targets from "aws-cdk-lib/aws-events-targets";
-import { Secret } from "aws-cdk-lib/aws-secretsmanager";
 
 interface LambdaStackProps extends StackProps {
   vpcId: string;
@@ -150,12 +149,8 @@ export class LambdaStack extends Stack {
       databaseSecretName,
     );
     this._lambda.addEnvironment("DB_PROXY_ENDPOINT", databaseEndpoint);
-
-    const publicKey = Secret.fromSecretCompleteArn(this, 'PublicKey', fieldClimatePublicApiKeySecretArn);
-    this._lambda.addEnvironment("FIELD_CLIMATE_PUBLIC_KEY", publicKey.secretValue.toString());
-
-    const privateKey = Secret.fromSecretCompleteArn(this, 'PrivateKey', fieldClimatePrivateApiKeySecretArn);
-    this._lambda.addEnvironment("FIELD_CLIMATE_PRIVATE_KEY", privateKey.secretValue.toString());
+    this._lambda.addEnvironment("FIELD_CLIMATE_PUBLIC_KEY_ARN", fieldClimatePublicApiKeySecretArn);
+    this._lambda.addEnvironment("FIELD_CLIMATE_PRIVATE_KEY_ARN", fieldClimatePrivateApiKeySecretArn);
 
     // Set the log level to DEBUG in the staging environment.
     // This is useful for debugging the Datadog Lambda extension.
