@@ -74,7 +74,7 @@ export class EventService {
             throw new Error('Secret ARN not provided in environment variables');
         }
         const publicSecret = await secretsManager.getSecretValue({ SecretId: publicSecretArn }).promise();
-        const PUBLIC_KEY = publicSecret.SecretString;
+        PUBLIC_KEY = publicSecret.SecretString;
 
         const privateSecretArn = process.env.FIELD_CLIMATE_PRIVATE_KEY_ARN;
         if (!privateSecretArn) {
@@ -82,7 +82,7 @@ export class EventService {
         }
 
         const privateSecret = await secretsManager.getSecretValue({ SecretId: privateSecretArn }).promise();
-        const PRIVATE_KEY = privateSecret.SecretString;
+        PRIVATE_KEY = privateSecret.SecretString;
 
       } else {
         PUBLIC_KEY = process.env.FIELD_CLIMATE_PUBLIC_KEY;
