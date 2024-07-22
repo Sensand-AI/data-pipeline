@@ -1,16 +1,16 @@
-import { Kysely, PostgresDialect } from "kysely";
-import { Pool, PoolConfig } from "pg";
-import { Database } from "./types";
-import { getDbConnection } from "../secret";
+import { Kysely, PostgresDialect } from 'kysely';
+import { Pool, PoolConfig } from 'pg';
+import { Database } from './types';
+import { getDbConnection } from '../secret';
 
-declare module "pg" {
+declare module 'pg' {
   interface PoolError extends Error {
     code: string;
   }
 
   interface Pool {
     on(
-      event: "release" | "error",
+      event: 'release' | 'error',
       listener: (err: PoolError, client: PoolClient) => void,
     ): this;
   }
@@ -29,7 +29,7 @@ export const db = new Kysely<Database>({
         user: connection.POSTGRES_USER,
         password: connection.POSTGRES_PASSWORD,
         ssl:
-          process.env.ENVIRONMENT === "development"
+          process.env.ENVIRONMENT === 'development'
             ? undefined
             : {
                 rejectUnauthorized: true,
@@ -41,11 +41,11 @@ export const db = new Kysely<Database>({
 
       const pool = new Pool(options);
 
-      pool.on("error", (err) => {
+      pool.on('error', (err) => {
         // Ignore `error: terminating connection due to administrator command` on test
-        if (err.code === "57P01" && process.env.NODE_ENV === "test") return;
+        if (err.code === '57P01' && process.env.NODE_ENV === 'test') return;
 
-        console.error("Pool error:", err);
+        console.error('Pool error:', err);
       });
 
       return pool;

@@ -1,4 +1,4 @@
-import tracer from "dd-trace";
+import tracer from 'dd-trace';
 
 tracer.init({
   env: process.env.ENVIRONMENT,
@@ -7,6 +7,6 @@ tracer.init({
   profiling: true,
   logInjection: true,
 });
-tracer.use("pino");
+tracer.use('pino');
 
 export default tracer;

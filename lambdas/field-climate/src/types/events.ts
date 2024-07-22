@@ -1,4 +1,3 @@
 export enum EventDetailType {
-  ScheduledEvent = "Scheduled Event",
+  ScheduledEvent = 'Scheduled Event',
 }
-

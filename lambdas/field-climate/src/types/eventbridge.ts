@@ -1,9 +1,9 @@
-import { EventDetailType } from "./events";
+import { EventDetailType } from './events';
 
 export interface EventBridgeEvent {
   version: string;
   id: string;
-  "detail-type": EventDetailType;
+  'detail-type': EventDetailType;
   source: string;
   account: string;
   time: string;

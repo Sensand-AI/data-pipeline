@@ -1,11 +1,11 @@
-import "source-map-support/register";
-import "./lib/tracer";
+import 'source-map-support/register';
+import './lib/tracer';
 
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { Logger } from 'nestjs-pino';
 import { EventService } from './event/event.service';
-import { Callback, Context, Handler } from "aws-lambda";
+import { Callback, Context, Handler } from 'aws-lambda';
 
 export const handler: Handler = async (
   event: any,
@@ -15,7 +15,7 @@ export const handler: Handler = async (
   const appContext = await NestFactory.createApplicationContext(AppModule, {
     bufferLogs: true,
   });
-  appContext.useLogger(appContext.get(Logger))
+  appContext.useLogger(appContext.get(Logger));
 
   const eventService = appContext.get(EventService);
   const result = eventService.process(event);

@@ -1,11 +1,11 @@
-import { Inject, Injectable, Logger } from "@nestjs/common";
-import { EventBridgeEvent } from "../types/eventbridge";
-import FieldClimateSchema from "../schema/field-climate.schema.json";
-import { K } from "../lib/database/db";
+import { Inject, Injectable, Logger } from '@nestjs/common';
+import { EventBridgeEvent } from '../types/eventbridge';
+import FieldClimateSchema from '../schema/field-climate.schema.json';
+import { K } from '../lib/database/db';
 import axios from 'axios';
-import { createHmac, sign } from "crypto";
-import { StationData} from "./types";
-import Ajv from "ajv";
+import { createHmac, sign } from 'crypto';
+import { StationData } from './types';
+import Ajv from 'ajv';
 import { SecretsManager } from 'aws-sdk';
 
 const ajv = new Ajv({ allErrors: true });
@@ -22,26 +22,28 @@ interface RequestOptions {
     Accept: string;
     Authorization: string;
     'Request-Date': string;
-  }
+  };
 }
 
-const environment = process.env.ENVIRONMENT as "staging" | "production" | "development";
+const environment = process.env.ENVIRONMENT as
+  | 'staging'
+  | 'production'
+  | 'development';
 const ENV_CONFIG = {
   development: {
     [TOORADIN_STATION_ID]: {
-      workspaceId: "01904d21-2b10-760c-8d28-7ca9541e514f",
-      propertyId: "019051ed-01a9-7c78-9c77-e720d763418f",
+      workspaceId: '01904d21-2b10-760c-8d28-7ca9541e514f',
+      propertyId: '019051ed-01a9-7c78-9c77-e720d763418f',
     },
   },
   staging: {
     [TOORADIN_STATION_ID]: {
-      workspaceId: "018d0aad-cb52-78ec-82e0-8c955c781ea4",
-      propertyId: "018d9a67-e583-7dc6-af3d-9bdb398b0f0b",
+      workspaceId: '018d0aad-cb52-78ec-82e0-8c955c781ea4',
+      propertyId: '018d9a67-e583-7dc6-af3d-9bdb398b0f0b',
     },
   },
   // TODO: Update when deploying to production
-  production: {
-  },
+  production: {},
 };
 
 const CONFIG = ENV_CONFIG[environment];
@@ -53,16 +55,14 @@ if (!CONFIG) {
 export class EventService {
   private readonly logger = new Logger(EventService.name);
 
-  constructor(@Inject("kysely") private k: K) {}
+  constructor(@Inject('kysely') private k: K) {}
 
   /**
    * Processes an event from AWS EventBridge
    * @param event
    */
   public async process(event: EventBridgeEvent) {
-    if (
-      event.source === "aws.events" 
-    ) {
+    if (event.source === 'aws.events') {
       let PUBLIC_KEY;
       let PRIVATE_KEY;
 
@@ -71,111 +71,159 @@ export class EventService {
 
         const publicSecretArn = process.env.FIELD_CLIMATE_PUBLIC_KEY_ARN;
         if (!publicSecretArn) {
-            throw new Error('Secret ARN not provided in environment variables');
+          throw new Error('Secret ARN not provided in environment variables');
         }
-        const publicSecret = await secretsManager.getSecretValue({ SecretId: publicSecretArn }).promise();
+        const publicSecret = await secretsManager
+          .getSecretValue({ SecretId: publicSecretArn })
+          .promise();
         PUBLIC_KEY = publicSecret.SecretString;
 
         const privateSecretArn = process.env.FIELD_CLIMATE_PRIVATE_KEY_ARN;
         if (!privateSecretArn) {
-            throw new Error('Secret ARN not provided in environment variables');
+          throw new Error('Secret ARN not provided in environment variables');
         }
 
-        const privateSecret = await secretsManager.getSecretValue({ SecretId: privateSecretArn }).promise();
+        const privateSecret = await secretsManager
+          .getSecretValue({ SecretId: privateSecretArn })
+          .promise();
         PRIVATE_KEY = privateSecret.SecretString;
-
       } else {
         PUBLIC_KEY = process.env.FIELD_CLIMATE_PUBLIC_KEY;
         PRIVATE_KEY = process.env.FIELD_CLIMATE_PRIVATE_KEY;
       }
-      
+
       for (const station in stationIds) {
         const STATION_ID = stationIds[station];
 
         const { workspaceId, propertyId } = CONFIG[STATION_ID] || {};
         if (!workspaceId || !propertyId) {
-          throw new Error(`WorkspaceId or PropertyId not found for deviceId: ${STATION_ID}`);
+          throw new Error(
+            `WorkspaceId or PropertyId not found for deviceId: ${STATION_ID}`,
+          );
         }
-  
+
         // Get latest record from DB
         const latestRecord = await this.getLastRecord(STATION_ID);
-  
+
         const date = new Date().toUTCString();
-  
+
         const method = 'GET';
         const path = `/station/${STATION_ID}`;
-      
-        const signature = this.generateHMACSignature(method, path, date, PUBLIC_KEY, PRIVATE_KEY);
-  
-        const requestOptions = this.createRequestOptions(method, path, date, signature, PUBLIC_KEY);
-  
-        const stationData: StationData = await this.retrieveStationData(requestOptions, STATION_ID);
+
+        const signature = this.generateHMACSignature(
+          method,
+          path,
+          date,
+          PUBLIC_KEY,
+          PRIVATE_KEY,
+        );
+
+        const requestOptions = this.createRequestOptions(
+          method,
+          path,
+          date,
+          signature,
+          PUBLIC_KEY,
+        );
+
+        const stationData: StationData = await this.retrieveStationData(
+          requestOptions,
+          STATION_ID,
+        );
         if (!stationData) continue;
-  
-        const currentTs = new Date(stationData.dates.last_communication).getTime()
-        const previousTs = new Date(latestRecord.ts).getTime()
+
+        const currentTs = new Date(
+          stationData.dates.last_communication,
+        ).getTime();
+        const previousTs = new Date(latestRecord.ts).getTime();
 
         if (
           latestRecord === undefined ||
-          (latestRecord &&  currentTs !== previousTs) 
-          ) {
+          (latestRecord && currentTs !== previousTs)
+        ) {
           await this.k
-          .insertInto("partman.device_data")
-          .values({
-            workspace_id: workspaceId as string,
-            property_id: propertyId as string,
-            device_id: TOORADIN_STATION_ID,
-            ts: new Date(stationData.dates.last_communication),
-            reading: JSON.stringify(stationData),
-            source: 'FieldClimate',
-            name: stationData.info.device_name,
-            type: stationData.info.device_name,
-          })
-          .returningAll()
-          .execute();
+            .insertInto('partman.device_data')
+            .values({
+              workspace_id: workspaceId as string,
+              property_id: propertyId as string,
+              device_id: TOORADIN_STATION_ID,
+              ts: new Date(stationData.dates.last_communication),
+              reading: JSON.stringify(stationData),
+              source: 'FieldClimate',
+              name: stationData.info.device_name,
+              type: stationData.info.device_name,
+            })
+            .returningAll()
+            .execute();
         }
-      
       }
     } else {
       // Based on event bus rules, we should never get here
       throw new Error(
-        `source: ${event.source} and detail-type: ${event["detail-type"]} not supported`,
+        `source: ${event.source} and detail-type: ${event['detail-type']} not supported`,
       );
     }
   }
 
-  private generateHMACSignature(method: string, path: string, timestamp: string, publicKey: string, privateKey: string) {
+  private generateHMACSignature(
+    method: string,
+    path: string,
+    timestamp: string,
+    publicKey: string,
+    privateKey: string,
+  ) {
     const hashString = method + path + timestamp + publicKey;
     return createHmac('sha256', privateKey).update(hashString).digest('hex');
   }
 
-  private createRequestOptions(method: string, path: string, date: string, signature: string, publicKey: string) {
+  private createRequestOptions(
+    method: string,
+    path: string,
+    date: string,
+    signature: string,
+    publicKey: string,
+  ) {
     return {
-        method,
-        url: FIELD_CLIMATE_BASE_URL + path,
-        headers: {
-            Accept: "application/json",
-            Authorization: `hmac ${publicKey}:${signature}`,
-            'Request-Date': date
-        },
-    }
+      method,
+      url: FIELD_CLIMATE_BASE_URL + path,
+      headers: {
+        Accept: 'application/json',
+        Authorization: `hmac ${publicKey}:${signature}`,
+        'Request-Date': date,
+      },
+    };
   }
 
-  private async retrieveStationData(requestOptions: RequestOptions, stationId: string ) {
-    return await axios.request(requestOptions).then(async (res) => {
-      if (res.data) {
-        const data = res.data as StationData;
-          this.validateFieldClimatePayload(data)
+  private async retrieveStationData(
+    requestOptions: RequestOptions,
+    stationId: string,
+  ) {
+    return await axios
+      .request(requestOptions)
+      .then(async (res) => {
+        if (res.data) {
+          const data = res.data as StationData;
+          this.validateFieldClimatePayload(data);
           return data;
         }
-    }).catch((error) => {
-      this.logger.error({message: 'Unable to retrieve station data', stationId, error});
-      return null;
-    });
+      })
+      .catch((error) => {
+        this.logger.error({
+          message: 'Unable to retrieve station data',
+          stationId,
+          error,
+        });
+        return null;
+      });
   }
 
   private async getLastRecord(stationId: string) {
-    return await this.k.selectFrom('partman.device_data').selectAll().where('device_id', '=', stationId).orderBy('ts desc').executeTakeFirst();
+    return await this.k
+      .selectFrom('partman.device_data')
+      .selectAll()
+      .where('device_id', '=', stationId)
+      .orderBy('ts desc')
+      .executeTakeFirst();
   }
 
   private validateFieldClimatePayload(data: StationData) {
@@ -184,16 +232,16 @@ export class EventService {
 
     if (valid) {
       this.logger.log({
-        message: "Valid event",
+        message: 'Valid event',
         payload: data,
       });
     } else {
       this.logger.error({
-        message: "Invalid event",
+        message: 'Invalid event',
         payload: data,
         errors: validate.errors,
       });
-      throw new Error("Invalid event");
+      throw new Error('Invalid event');
     }
   }
 }

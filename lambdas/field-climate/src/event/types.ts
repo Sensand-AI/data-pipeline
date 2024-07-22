@@ -8,14 +8,14 @@ interface DeviceInfo {
   apn_table: number;
   description: string;
 }
-  
+
 interface Dates {
   min_date: string;
   max_date: string;
   created_at: string;
   last_communication: string;
 }
-  
+
 interface FrostMonitoring {
   enabled: boolean;
   interval: number;
@@ -23,7 +23,7 @@ interface FrostMonitoring {
   sensor_code: number;
   threshold: number;
 }
-  
+
 interface Config {
   scheduler: number;
   timezone_offset: number;
@@ -38,23 +38,23 @@ interface Config {
   frost_monitoring: FrostMonitoring;
   schedulerOld: string;
 }
-  
+
 interface Geo {
   coordinates: [number, number];
 }
-  
+
 interface Position {
   geo: Geo;
   altitude: number;
   timezoneCode: string;
 }
-  
+
 interface RainData {
   vals: number[];
   sum: number;
   time_start: number;
 }
-  
+
 interface Meta {
   airTemp: number;
   rh: number;
@@ -72,14 +72,14 @@ interface Meta {
   rain24h: RainData;
   rainCurrentDay: RainData;
 }
-  
+
 interface Modem {
   brand: string;
   type: string;
   fwversion: string;
   sn: string;
 }
-  
+
 interface Networking {
   type: string;
   mcc: string;
@@ -100,7 +100,7 @@ interface Networking {
   roaming: boolean;
   meid: string;
 }
-  
+
 interface Warnings {
   sms_numbers: any[];
   sensors: any[];
@@ -111,7 +111,7 @@ interface Licenses {
   Forecast: boolean;
   models: any[];
 }
-  
+
 export interface StationData {
   rights: string;
   info: DeviceInfo;
@@ -124,4 +124,3 @@ export interface StationData {
   warnings: Warnings;
   licenses: Licenses;
 }
-  
