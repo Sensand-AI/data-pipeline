@@ -98,9 +98,9 @@ export class LambdaStack extends Stack {
         code: DockerImageCode.fromEcr(ecrRepo, {
           tagOrDigest: ecrRepository.imageTag,
         }),
-        architecture: Architecture.ARM_64,
+        architecture: Architecture.X86_64,
         memorySize: 1024,
-        timeout: Duration.seconds(10),
+        timeout: Duration.seconds(60),
         vpc: apiVpc,
         vpcSubnets: apiVpc.selectSubnets({
           subnetType: SubnetType.PRIVATE_WITH_EGRESS,
@@ -135,7 +135,6 @@ export class LambdaStack extends Stack {
       },
     );
 
-    this._lambda.addEnvironment("ENVIRONMENT", environment);
     this._lambda.addEnvironment("DD_TRACE_ENABLED", "true");
     this._lambda.addEnvironment("DD_APM_ENABLED", "true");
     this._lambda.addEnvironment(
@@ -144,13 +143,18 @@ export class LambdaStack extends Stack {
     );
     this._lambda.addEnvironment("DD_SITE", "datadoghq.com");
     this._lambda.addEnvironment("DD_SERVICE", serviceName);
+    this._lambda.addEnvironment("DD_ENV", environment);
+
+    this._lambda.addEnvironment("FIELD_CLIMATE_PUBLIC_KEY_ARN", fieldClimatePublicApiKeySecretArn);
+    this._lambda.addEnvironment("FIELD_CLIMATE_PRIVATE_KEY_ARN", fieldClimatePrivateApiKeySecretArn);
+    
+    this._lambda.addEnvironment("ENVIRONMENT", environment);
+    this._lambda.addEnvironment("NODE_ENV", "production");
     this._lambda.addEnvironment(
       "DB_CREDENTIALS_SECRET_NAME",
       databaseSecretName,
     );
     this._lambda.addEnvironment("DB_PROXY_ENDPOINT", databaseEndpoint);
-    this._lambda.addEnvironment("FIELD_CLIMATE_PUBLIC_KEY_ARN", fieldClimatePublicApiKeySecretArn);
-    this._lambda.addEnvironment("FIELD_CLIMATE_PRIVATE_KEY_ARN", fieldClimatePrivateApiKeySecretArn);
 
     // Set the log level to DEBUG in the staging environment.
     // This is useful for debugging the Datadog Lambda extension.
