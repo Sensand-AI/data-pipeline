@@ -1,4 +1,4 @@
-import { Stack, StackProps } from 'aws-cdk-lib';
+import { CfnOutput, Stack, StackProps } from 'aws-cdk-lib';
 import { Construct } from 'constructs';
 import Secret from '@sensand/infrastructure/lib/resources/aws/store/secret';
 import { KeyValue } from '@sensand/infrastructure/lib/resources/aws/compute/ecs';
@@ -25,7 +25,7 @@ export default class SecretsStack extends Stack {
     }
 
     createSecret(id: string, secretsPrefix: string, secretName: string, tags: KeyValue) {
-        return new Secret(
+        const secret =  new Secret(
             this,
             `${id}Secret${secretPascalCase(secretName)}`,
             {
@@ -34,5 +34,14 @@ export default class SecretsStack extends Stack {
                 tags,
             },
         );
+
+        new CfnOutput(this, `${secretPascalCase(secretName)}SecretArnOutput`, {
+            value: secret.secret.secretArn.toString(),
+            exportName: `${secretPascalCase(secretName)}SecretArnOutput`,
+            description: `${secretPascalCase(secretName)} ARN output`,
+          });
+
+
+        return secret
     }
 }

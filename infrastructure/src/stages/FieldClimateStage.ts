@@ -67,9 +67,9 @@ export class FieldClimateStage extends Stage {
       datadogApiKeySecretArn: datadogApiKeySecret.apiKeySecret.secret.secretArn,
       datadogApiKeySecretKeyArn:
         datadogApiKeySecret.apiKeySecret.secretsCustomerManagedKey.key.keyArn,
-      fieldClimatePublicApiKeySecretArn: Fn.importValue('SecretsStackSecretFieldClimatePublicKeyCustomerManagedKeyKeyAliasArn'),
+      fieldClimatePublicApiKeySecretArn: Fn.importValue('FieldClimatePublicKeySecretArnOutput'),
       fieldClimatePublicApiKeySecretKeyArn: Fn.importValue('SecretsStackSecretFieldClimatePublicKeyCustomerManagedKeyKeyArn'),
-      fieldClimatePrivateApiKeySecretArn: Fn.importValue('SecretsStackSecretFieldClimatePrivateKeyCustomerManagedKeyKeyAliasArn'),
+      fieldClimatePrivateApiKeySecretArn: Fn.importValue('FieldClimatePrivateKeySecretArnOutput'),
       fieldClimatePrivateApiKeySecretKeyArn: Fn.importValue('SecretsStackSecretFieldClimatePrivateKeyCustomerManagedKeyKeyArn'),
       ecrRepository: {
         repositoryName: SERVICE_NAME,
