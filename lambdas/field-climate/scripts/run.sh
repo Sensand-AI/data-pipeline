@@ -33,6 +33,12 @@ then
     docker push $REPOSITORY/$IMAGE_NAME:latest
 fi
 
+if [[ $* == *--deploy* ]]
+then
+    aws-vault exec senstag -- aws lambda update-function-code --function-name FieldClimate --image-uri $REPOSITORY/$IMAGE_NAME:latest --region us-east-1
+    exit 0
+fi
+
 if [[ $* == *--local* ]]
 then
     build_lambda
