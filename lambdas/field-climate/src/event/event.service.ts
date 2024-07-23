@@ -3,7 +3,7 @@ import { EventBridgeEvent } from '../types/eventbridge';
 import FieldClimateSchema from '../schema/field-climate.schema.json';
 import { K } from '../lib/database/db';
 import axios from 'axios';
-import { createHmac, sign } from 'crypto';
+import { createHmac } from 'crypto';
 import { StationData } from './types';
 import Ajv from 'ajv';
 import { SecretsManager } from 'aws-sdk';
@@ -132,10 +132,14 @@ export class EventService {
         );
         if (!stationData) continue;
 
-        const currentTs = new Date(
-          stationData.dates.last_communication,
-        ).getTime();
-        const previousTs = new Date(latestRecord.ts).getTime();
+        let currentTs = undefined;
+        let previousTs = undefined;
+        if (latestRecord) {
+          currentTs = new Date(
+            stationData.dates.last_communication,
+          ).getTime();
+          previousTs = new Date(latestRecord.ts).getTime();
+        }
 
         if (
           latestRecord === undefined ||
