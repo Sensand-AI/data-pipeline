@@ -5,6 +5,7 @@ import { Construct } from "constructs";
 import { DATA_PROCESSING_LAMBDA_SECURITY_GROUP_ID_OUTPUT_NAME } from "./DataProcessingStage";
 import { DATA_QUERYING_LAMBDA_SECURITY_GROUP_ID_OUTPUT_NAME } from "./QueryingStage";
 import { VECTOR_DATA_UPLOADER_LAMBDA_SECURITY_GROUP_ID_OUTPUT_NAME } from "./VectorDataUploaderStage";
+import { FIELD_CLIMATE_LAMBDA_SECURITY_GROUP_ID_OUTPUT_NAME } from "./FieldClimateStage";
 import RdsStack from "../stacks/storage/RdsStack";
 
 export const SERVICE_NAME = "storage";
@@ -51,6 +52,9 @@ export class StorageStage extends Stage {
               Fn.importValue(
                 VECTOR_DATA_UPLOADER_LAMBDA_SECURITY_GROUP_ID_OUTPUT_NAME,
               ),
+              Fn.importValue(
+                FIELD_CLIMATE_LAMBDA_SECURITY_GROUP_ID_OUTPUT_NAME,
+              )
             ],
       databaseCodePath: DATBASE_CODE_PATH,
       tags: this.getTags(props.environment),

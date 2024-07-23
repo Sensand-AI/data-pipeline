@@ -5,6 +5,7 @@ import { IngestionStage } from "./stages/IngestionStage";
 import { StorageStage } from "./stages/StorageStage";
 import { QueryingStage } from "./stages/QueryingStage";
 import { VectorDataUploaderStage } from "./stages/VectorDataUploaderStage";
+import { FieldClimateStage } from "./stages/FieldClimateStage";
 
 const config = getConfig();
 const app = App.getInstance();
@@ -55,6 +56,15 @@ if (config.environment === "staging" || config.environment === "production") {
       region: config.region,
     }
   })
+
+  new FieldClimateStage(app, "FieldClimate", {
+    environment: config.environment,
+    vpcId: config.vpcId,
+    env: {
+      account: config.account,
+      region: config.region,
+    },
+  });
 }
 
 app.synth();
