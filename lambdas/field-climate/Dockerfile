@@ -26,7 +26,7 @@ FROM base AS runner
 WORKDIR ${LAMBDA_TASK_ROOT}
 
 # Ref: https://docs.datadoghq.com/serverless/aws_lambda/installation/nodejs/?tab=containerimage
-COPY --from=public.ecr.aws/datadog/lambda-extension:latest /opt/extensions/ /opt/extensions
+COPY --from=public.ecr.aws/datadog/lambda-extension:60 /opt/extensions/ /opt/extensions
 
 COPY --from=builder ${LAMBDA_TASK_ROOT}/dist .
 COPY --from=layers ${LAMBDA_TASK_ROOT}/node_modules ./node_modules
