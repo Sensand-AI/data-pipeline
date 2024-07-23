@@ -7,6 +7,7 @@ import { createHmac } from 'crypto';
 import { StationData } from './types';
 import Ajv from 'ajv';
 import { SecretsManager } from 'aws-sdk';
+import { format, fromZonedTime} from 'date-fns-tz';
 
 const ajv = new Ajv({ allErrors: true });
 
@@ -135,8 +136,9 @@ export class EventService {
         let currentTs = undefined;
         let previousTs = undefined;
         if (latestRecord) {
+          const currentUTC = fromZonedTime(new Date(stationData.dates.last_communication), stationData.position.timezoneCode);
           currentTs = new Date(
-            stationData.dates.last_communication,
+            currentUTC,
           ).getTime();
           previousTs = new Date(latestRecord.ts).getTime();
         }
@@ -145,13 +147,18 @@ export class EventService {
           latestRecord === undefined ||
           (latestRecord && currentTs !== previousTs)
         ) {
+          // Store timestamp as UTC
+          const ts = fromZonedTime(new Date(stationData.dates.last_communication), stationData.position.timezoneCode);
+          const formattedDate = format(ts, 'yyyy-MM-dd HH:mm:ss');
+         
+
           await this.k
             .insertInto('partman.device_data')
             .values({
               workspace_id: workspaceId as string,
               property_id: propertyId as string,
               device_id: TOORADIN_STATION_ID,
-              ts: new Date(stationData.dates.last_communication),
+              ts: new Date(formattedDate),
               reading: JSON.stringify(stationData),
               source: 'FieldClimate',
               name: stationData.info.device_name,
