@@ -124,6 +124,24 @@ services:
       - POSTGRES_HOST=postgres
     ports:
       - ${DATA_PROCESSING_PORT}:8080
+  field-climate:
+    platform: linux/amd64
+    container_name: field-climate
+    build:
+      context: ./lambdas/field-climate
+      dockerfile: Dockerfile
+    environment:
+      - NODE_ENV=development
+      - ENVIRONMENT=development
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=${POSTGRES_DB}
+      - POSTGRES_PORT=5432
+      - POSTGRES_HOST=postgres
+      - FIELD_CLIMATE_PUBLIC_KEY=${FIELD_CLIMATE_PUBLIC_KEY}
+      - FIELD_CLIMATE_PRIVATE_KEY=${FIELD_CLIMATE_PRIVATE_KEY}
+    ports:
+      - ${FIELD_CLIMATE_PORT}:8080
   nginx:
     container_name: nginx
     image: nginx:latest

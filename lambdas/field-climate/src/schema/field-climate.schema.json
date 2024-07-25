@@ -1,0 +1,207 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "rights": { "type": "string" },
+    "info": {
+      "type": "object",
+      "properties": {
+        "device_id": { "type": "number" },
+        "device_name": { "type": "string" },
+        "uid": { "type": "string" },
+        "firmware": { "type": "string" },
+        "hardware": { "type": "string" },
+        "programmed": { "type": "string" },
+        "apn_table": { "type": "number" },
+        "description": { "type": "string" }
+      },
+      "required": ["device_id", "device_name", "uid", "firmware", "hardware", "programmed", "apn_table", "description"]
+    },
+    "note": { "type": "string" },
+    "dates": {
+      "type": "object",
+      "properties": {
+        "min_date": { "type": "string" },
+        "max_date": { "type": "string" },
+        "created_at": { "type": "string" },
+        "last_communication": { "type": "string" }
+      },
+      "required": ["min_date", "max_date", "created_at", "last_communication"]
+    },
+    "config": {
+      "type": "object",
+      "properties": {
+        "scheduler": { "type": "number" },
+        "timezone_offset": { "type": "number" },
+        "precision_reduction": { "type": "number" },
+        "measuring_interval": { "type": "number" },
+        "logging_interval": { "type": "number" },
+        "activity_mode": { "type": "number" },
+        "fixed_transfer_interval": { "type": "number" },
+        "x_min_transfer_interval": { "type": "number" },
+        "rain_monitor": { "type": "number" },
+        "water_level_monitor": { "type": "number" },
+        "frost_monitoring": {
+          "type": "object",
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "interval": { "type": "number" },
+            "sensor_channel": { "type": "number" },
+            "sensor_code": { "type": "number" },
+            "threshold": { "type": "number" }
+          },
+          "required": ["enabled", "interval", "sensor_channel", "sensor_code", "threshold"]
+        },
+        "schedulerOld": { "type": "string" }
+      },
+      "required": ["scheduler", "timezone_offset", "precision_reduction", "measuring_interval", "logging_interval", "activity_mode", "fixed_transfer_interval", "x_min_transfer_interval", "rain_monitor", "water_level_monitor", "frost_monitoring", "schedulerOld"]
+    },
+    "position": {
+      "type": "object",
+      "properties": {
+        "geo": {
+          "type": "object",
+          "properties": {
+            "coordinates": {
+              "type": "array",
+              "items": { "type": "number" },
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": ["coordinates"]
+        },
+        "altitude": { "type": "number" },
+        "timezoneCode": { "type": "string" }
+      },
+      "required": ["geo", "altitude", "timezoneCode"]
+    },
+    "meta": {
+      "type": "object",
+      "properties": {
+        "airTemp": { "type": "number" },
+        "rh": { "type": "number" },
+        "solarRadiation": { "type": "number" },
+        "rain_last": { "type": "number" },
+        "rain1h": { "type": "number" },
+        "windSpeed": { "type": "number" },
+        "battery": { "type": "number" },
+        "solarPanel": { "type": "number" },
+        "lw": { "type": "number" },
+        "time": { "type": "number" },
+        "rain7d": {
+          "type": "object",
+          "properties": {
+            "vals": {
+              "type": "array",
+              "items": { "type": "number" }
+            },
+            "sum": { "type": "number" },
+            "time_start": { "type": "number" }
+          },
+          "required": ["vals", "sum", "time_start"]
+        },
+        "rain2d": {
+          "type": "object",
+          "properties": {
+            "vals": {
+              "type": "array",
+              "items": { "type": "number" }
+            },
+            "sum": { "type": "number" },
+            "time_start": { "type": "number" }
+          },
+          "required": ["vals", "sum", "time_start"]
+        },
+        "rain48h": {
+          "type": "object",
+          "properties": {
+            "vals": {
+              "type": "array",
+              "items": { "type": "number" }
+            },
+            "sum": { "type": "number" },
+            "time_start": { "type": "number" }
+          },
+          "required": ["vals", "sum", "time_start"]
+        },
+        "rain24h": {
+          "type": "object",
+          "properties": {
+            "vals": {
+              "type": "array",
+              "items": { "type": "number" }
+            },
+            "sum": { "type": "number" },
+            "time_start": { "type": "number" }
+          },
+          "required": ["vals", "sum", "time_start"]
+        },
+        "rainCurrentDay": {
+          "type": "object",
+          "properties": {
+            "vals": {
+              "type": "array",
+              "items": { "type": "number" }
+            },
+            "sum": { "type": "number" },
+            "time_start": { "type": "number" }
+          },
+          "required": ["vals", "sum", "time_start"]
+        }
+      },
+      "required": ["airTemp", "rh", "solarRadiation", "rain_last", "rain1h", "windSpeed", "battery", "solarPanel", "lw", "time", "rain7d", "rain2d", "rain48h", "rain24h", "rainCurrentDay"]
+    },
+    "networking": {
+      "type": "object",
+      "properties": {
+        "type": { "type": "string" },
+        "mcc": { "type": "string" },
+        "mnc": { "type": "string" },
+        "mcc_sim": { "type": "string" },
+        "mnc_sim": { "type": "string" },
+        "country": { "type": "string" },
+        "apn": { "type": "string" },
+        "usernme": { "type": "string" },
+        "password": { "type": "string" },
+        "simid": { "type": "string" },
+        "rssi_pct": { "type": "string" },
+        "imei": { "type": "string" },
+        "modem": {
+          "type": "object",
+          "properties": {
+            "brand": { "type": "string" },
+            "type": { "type": "string" },
+            "fwversion": { "type": "string" },
+            "sn": { "type": "string" }
+          },
+          "required": ["brand", "type", "fwversion", "sn"]
+        },
+        "provider": { "type": "string" },
+        "provider_sim": { "type": "string" },
+        "username": { "type": "string" },
+        "roaming": { "type": "boolean" },
+        "meid": { "type": "string" }
+      },
+      "required": ["type", "mcc", "mnc", "mcc_sim", "mnc_sim", "country", "apn", "usernme", "password", "simid", "rssi_pct", "imei", "modem", "provider", "provider_sim", "username", "roaming", "meid"]
+    },
+    "warnings": {
+      "type": "object",
+      "properties": {
+        "sms_numbers": { "type": "array", "items": {} },
+        "sensors": { "type": "array", "items": {} }
+      },
+      "required": ["sms_numbers", "sensors"]
+    },
+    "licenses": {
+      "type": "object",
+      "properties": {
+        "AnimalProduction": { "type": "boolean" },
+        "Forecast": { "type": "boolean" },
+        "models": { "type": "array", "items": {} }
+      },
+      "required": ["AnimalProduction", "Forecast", "models"]
+    }
+  },
+  "required": ["rights", "info", "note", "dates", "config", "position", "meta", "networking", "warnings", "licenses"]
+}
