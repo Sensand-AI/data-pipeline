@@ -123,7 +123,7 @@ export interface StationData {
   networking: Networking;
   warnings: Warnings;
   licenses: Licenses;
-  sensorData?: SensorData;
+  sensorData?: FormattedSensorData;
 }
 
 interface DataItem {
@@ -159,4 +159,8 @@ export interface SensorData {
   context: string;
   dates: string[];
   data: DataItem[];
+}
+
+export interface FormattedSensorData {
+  [key: string]: DataItem
 }

@@ -5,7 +5,7 @@ import SensorDataSchema from '../schema/sensor-data.schema.json';
 import { K } from '../lib/database/db';
 import axios from 'axios';
 import { createHmac } from 'crypto';
-import { StationData, SensorData } from './types';
+import { StationData, SensorData, FormattedSensorData } from './types';
 import Ajv from 'ajv';
 import { SecretsManager } from 'aws-sdk';
 import { format, fromZonedTime} from 'date-fns-tz';
@@ -176,7 +176,9 @@ export class EventService {
           );
           this.validateSensorDataPayload(sensordata);
 
-          stationData.sensorData = sensordata;
+          const formattedSensorData = this.formatSensorData(sensordata);
+
+          stationData.sensorData = formattedSensorData;
         
           // Store timestamp as UTC
           const ts = fromZonedTime(new Date(stationData.dates.last_communication), stationData.position.timezoneCode);
@@ -302,5 +304,17 @@ export class EventService {
       });
       throw new Error('Invalid event');
     }
+  }
+
+  private formatSensorData(data: SensorData) {
+    const transformedData: FormattedSensorData = {};
+
+    data.data.forEach((item, index) => {
+      const key = `${item.name.toLowerCase().replace(/ /g, "_")}_${item.ch ? item.ch : index}`;
+      
+      transformedData[key] = item;
+    });
+
+    return transformedData;
   }
 }
