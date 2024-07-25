@@ -148,7 +148,8 @@ export class EventService {
         }
 
         if (
-          latestRecord
+          latestRecord === undefined ||
+          (latestRecord && currentTs !== previousTs)
         ) {
           // Retrieve device data
           const method = 'POST';
