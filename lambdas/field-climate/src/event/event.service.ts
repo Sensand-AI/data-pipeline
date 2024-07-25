@@ -1,10 +1,11 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { EventBridgeEvent } from '../types/eventbridge';
-import FieldClimateSchema from '../schema/field-climate.schema.json';
+import StationDataSchema from '../schema/station-data.schema.json';
+import SensorDataSchema from '../schema/sensor-data.schema.json';
 import { K } from '../lib/database/db';
 import axios from 'axios';
 import { createHmac } from 'crypto';
-import { StationData } from './types';
+import { StationData, SensorData } from './types';
 import Ajv from 'ajv';
 import { SecretsManager } from 'aws-sdk';
 import { format, fromZonedTime} from 'date-fns-tz';
@@ -14,7 +15,7 @@ const ajv = new Ajv({ allErrors: true });
 const TOORADIN_STATION_ID = '0020AFDF';
 const stationIds = [TOORADIN_STATION_ID];
 
-const FIELD_CLIMATE_BASE_URL = 'https://api.fieldclimate.com/v2/';
+const FIELD_CLIMATE_BASE_URL = 'https://api.fieldclimate.com/v2';
 
 interface RequestOptions {
   method: string;
@@ -131,6 +132,9 @@ export class EventService {
           requestOptions,
           STATION_ID,
         );
+        this.validateStationDataPayload(stationData);
+
+
         if (!stationData) continue;
 
         let currentTs = undefined;
@@ -144,14 +148,39 @@ export class EventService {
         }
 
         if (
-          latestRecord === undefined ||
-          (latestRecord && currentTs !== previousTs)
+          latestRecord
         ) {
+          // Retrieve device data
+          const method = 'POST';
+          const path = `/data/${STATION_ID}/raw/last/2`;
+          const signature = this.generateHMACSignature(
+            method,
+            path,
+            date,
+            PUBLIC_KEY,
+            PRIVATE_KEY,
+          );
+
+          const requestOptions = this.createRequestOptions(
+            method,
+            path,
+            date,
+            signature,
+            PUBLIC_KEY,
+          );
+
+          const sensordata: SensorData = await this.retrieveStationData(
+            requestOptions,
+            STATION_ID,
+          );
+          this.validateSensorDataPayload(sensordata);
+
+          stationData.sensorData = sensordata;
+        
           // Store timestamp as UTC
           const ts = fromZonedTime(new Date(stationData.dates.last_communication), stationData.position.timezoneCode);
           const formattedDate = format(ts, 'yyyy-MM-dd HH:mm:ss');
          
-
           await this.k
             .insertInto('partman.device_data')
             .values({
@@ -214,7 +243,6 @@ export class EventService {
       .then(async (res) => {
         if (res.data) {
           const data = res.data as StationData;
-          this.validateFieldClimatePayload(data);
           return data;
         }
       })
@@ -237,8 +265,27 @@ export class EventService {
       .executeTakeFirst();
   }
 
-  private validateFieldClimatePayload(data: StationData) {
-    const validate = ajv.compile(FieldClimateSchema);
+  private validateStationDataPayload(data: StationData) {
+    const validate = ajv.compile(StationDataSchema);
+    const valid = validate(data);
+
+    if (valid) {
+      this.logger.log({
+        message: 'Valid event',
+        payload: data,
+      });
+    } else {
+      this.logger.error({
+        message: 'Invalid event',
+        payload: data,
+        errors: validate.errors,
+      });
+      throw new Error('Invalid event');
+    }
+  }
+
+  private validateSensorDataPayload(data: SensorData) {
+    const validate = ajv.compile(SensorDataSchema);
     const valid = validate(data);
 
     if (valid) {

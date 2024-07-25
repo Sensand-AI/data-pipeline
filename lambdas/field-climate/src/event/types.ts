@@ -123,4 +123,40 @@ export interface StationData {
   networking: Networking;
   warnings: Warnings;
   licenses: Licenses;
+  sensorData?: SensorData;
+}
+
+interface DataItem {
+  name: string;
+  name_original?: string;
+  type: string;
+  decimals?: number;
+  unit: string | boolean;
+  ch?: number;
+  code?: number;
+  group?: number;
+  serial?: string | number;
+  mac?: string;
+  registered?: string;
+  vals?: Record<string, any>;
+  aggr?: string[];
+  values: {
+    avg?: number[];
+    max?: number[];
+    min?: number[];
+    last?: number[];
+    sum?: number[];
+    time?: number[];
+    result?: (number | null)[];
+  };
+}
+
+export interface SensorData {
+  level: number;
+  time: number;
+  pid: number;
+  hostname: string;
+  context: string;
+  dates: string[];
+  data: DataItem[];
 }

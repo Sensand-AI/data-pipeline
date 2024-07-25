@@ -1,0 +1,136 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "level": {
+        "type": "integer"
+      },
+      "time": {
+        "type": "integer"
+      },
+      "pid": {
+        "type": "integer"
+      },
+      "hostname": {
+        "type": "string"
+      },
+      "context": {
+        "type": "string"
+      },
+      "dates": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "data": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "name_original": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string"
+            },
+            "decimals": {
+              "type": "integer"
+            },
+            "unit": {
+              "type": ["string", "boolean"]
+            },
+            "ch": {
+              "type": "integer"
+            },
+            "code": {
+              "type": "integer"
+            },
+            "group": {
+              "type": "integer"
+            },
+            "serial": {
+              "type": ["string", "integer"]
+            },
+            "mac": {
+              "type": "string"
+            },
+            "registered": {
+              "type": "string"
+            },
+            "vals": {
+              "type": "object",
+              "additionalProperties": true
+            },
+            "aggr": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "values": {
+              "type": "object",
+              "properties": {
+                "avg": {
+                  "type": "array",
+                  "items": {
+                    "type": ["number", "integer"]
+                  }
+                },
+                "last": {
+                  "type": "array",
+                  "items": {
+                    "type": ["number", "integer"]
+                  }
+                },
+                "max": {
+                  "type": "array",
+                  "items": {
+                    "type": ["number", "integer"]
+                  }
+                },
+                "min": {
+                  "type": "array",
+                  "items": {
+                    "type": ["number", "integer"]
+                  }
+                },
+                "sum": {
+                  "type": "array",
+                  "items": {
+                    "type": ["number", "integer"]
+                  }
+                },
+                "time": {
+                  "type": "array",
+                  "items": {
+                    "type": ["number", "integer"]
+                  }
+                },
+                "result": {
+                  "type": "array",
+                  "items": {
+                    "type": ["number", "integer", "null"]
+                  }
+                }
+              },
+              "additionalProperties": true
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "additionalProperties": true
+        }
+      }
+    },
+    "required": [
+      "dates",
+      "data"
+    ],
+    "additionalProperties": true
+  }
+  
