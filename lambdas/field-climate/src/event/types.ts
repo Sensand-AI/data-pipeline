@@ -149,6 +149,7 @@ interface DataItem {
     time?: number[];
     result?: (number | null)[];
   };
+  last_communicated_time?: string;
 }
 
 export interface SensorData {

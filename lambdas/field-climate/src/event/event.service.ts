@@ -151,9 +151,8 @@ export class EventService {
           latestRecord === undefined ||
           (latestRecord && currentTs !== previousTs)
         ) {
-          // Retrieve device data
           const method = 'POST';
-          const path = `/data/${STATION_ID}/raw/last/2`;
+          const path = `/data/${STATION_ID}/raw/last/1`;
           const signature = this.generateHMACSignature(
             method,
             path,
@@ -183,7 +182,7 @@ export class EventService {
           // Store timestamp as UTC
           const ts = fromZonedTime(new Date(stationData.dates.last_communication), stationData.position.timezoneCode);
           const formattedDate = format(ts, 'yyyy-MM-dd HH:mm:ss');
-         
+          
           await this.k
             .insertInto('partman.device_data')
             .values({
@@ -311,6 +310,7 @@ export class EventService {
 
     data.data.forEach((item, index) => {
       const key = `${item.name.toLowerCase().replace(/ /g, "_")}_${item.ch ? item.ch : index}`;
+      item.last_communicated_time = data.dates[0];
       
       transformedData[key] = item;
     });
