@@ -151,6 +151,7 @@ export class EventService {
           latestRecord === undefined ||
           (latestRecord && currentTs !== previousTs)
         ) {
+          // Get sensor data
           const method = 'POST';
           const path = `/data/${STATION_ID}/raw/last/1`;
           const signature = this.generateHMACSignature(
