@@ -310,7 +310,7 @@ export class EventService {
 
     data.data.forEach((item, index) => {
       const key = `${item.name.toLowerCase().replace(/ /g, "_")}_${item.ch ? item.ch : index}`;
-      item.last_communicated_time = data.dates[0];
+      item.last_communication = data.dates[0];
       
       transformedData[key] = item;
     });
