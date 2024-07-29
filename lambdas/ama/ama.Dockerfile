@@ -12,7 +12,7 @@ ENV \
     AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY} \
     AWS_SESSION_TOKEN=${AWS_SESSION_TOKEN}
 
-COPY --from=public.ecr.aws/datadog/lambda-extension:latest /opt/. /opt/
+COPY --from=public.ecr.aws/datadog/lambda-extension:62 /opt/. /opt/
 
 # Copy requirements.txt
 COPY requirements.txt ${LAMBDA_TASK_ROOT}
