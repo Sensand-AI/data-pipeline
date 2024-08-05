@@ -44,8 +44,12 @@ const ENV_CONFIG = {
       propertyId: '018d9a67-e583-7dc6-af3d-9bdb398b0f0b',
     },
   },
-  // TODO: Update when deploying to production
-  production: {},
+  production: {
+    [TOORADIN_STATION_ID]: {
+      workspaceId: "018ff0e4-3f67-70ec-b3a9-05590d85f9e4",
+      propertyId: "018ff130-3d9c-7956-a366-0b3f86f09dfa",
+    },
+  },
 };
 
 const CONFIG = ENV_CONFIG[environment];
