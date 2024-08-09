@@ -4,5 +4,5 @@ class VectorDataUploaderDetail(BaseModel):
   workspace_id: str
   property_id: str
   boundary_id: str
-  prefix: str
+  file_urls: list[str]
 

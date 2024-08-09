@@ -32,7 +32,7 @@ ENV \
     AWS_SESSION_TOKEN=${AWS_SESSION_TOKEN}
 
 # Copy the Datadog Lambda Extension
-COPY --from=public.ecr.aws/datadog/lambda-extension:latest /opt/. /opt/
+COPY --from=public.ecr.aws/datadog/lambda-extension:60 /opt/. /opt/
 
 WORKDIR ${LAMBDA_TASK_ROOT}
 
