@@ -34,3 +34,6 @@ SELECT partman.create_parent(
     , p_premake := 1
     , p_template_table := 'partman.device_data_template'
 );
+
+CREATE SCHEMA IF NOT EXISTS postgis;
+CREATE EXTENSION IF NOT EXISTS postgis SCHEMA postgis;

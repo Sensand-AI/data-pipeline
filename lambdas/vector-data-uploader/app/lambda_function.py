@@ -11,7 +11,7 @@ from pydantic import ValidationError
 from app.events.eventbridge import EventBridgeEvent
 from app.lib.exceptions import InvalidCRSException
 from app.lib.geopandas import find_shapefile, get_gdf, write_to_postgis
-from app.lib.s3 import download_from_prefix
+from app.lib.s3 import download_file_urls
 from app.lib.config import Config
 from app.lib.utils import delete_directory
 
@@ -45,7 +45,7 @@ def init_db():
     global ENGINE
 
     if is_dev:
-        dbname=os.environ.get("POSTGRES_ENGINE", "")
+        dbname=os.environ.get("POSTGRES_DB", "")
         user=os.environ.get("POSTGRES_USER", "")
         password=os.environ.get("POSTGRES_PASSWORD", "")
         host=os.environ.get("POSTGRES_HOST", "")
@@ -66,6 +66,7 @@ def init_db():
         logger.info(f"Connecting to db {dbname} as {user} on {host}:{port}")
         ENGINE = create_engine(f"postgresql://{user}:{password}@{host}:{port}/{dbname}")
 
+print("Loading lambda function")
 @tracer.wrap(name='lambda_handler')
 def lambda_handler(event_raw, _):
     """
@@ -91,7 +92,7 @@ def lambda_handler(event_raw, _):
 
     try:
         init_db()
-        download_directory = download_from_prefix(event.detail.prefix)
+        download_directory = download_file_urls(event.detail.file_urls)
         shapefile = find_shapefile(download_directory)
         if shapefile is None:
             logger.error("Shapefile: not found", extra=dict(data={"directory": download_directory}))
@@ -103,6 +104,9 @@ def lambda_handler(event_raw, _):
         write_to_postgis(gdf, event.detail, ENGINE)
         logger.info("GeoDataFrame: written to DB")
         delete_directory(download_directory)
+
+        return {"statusCode": 200, "body": json.dumps({"message": "Success"})}
     except InvalidCRSException as e:
         logger.error(f"InvalidCRSException: {e}")
+
         return {"statusCode": 400, "body": json.dumps({"message": "CRS is missing from the shapefile"})}
