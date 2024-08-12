@@ -314,7 +314,7 @@ export class EventService {
     const transformedData: FormattedSensorData = {};
 
     data.data.forEach((item, index) => {
-      const key = `${item.name.toLowerCase().replace(/ /g, "_")}_${item.ch ? item.ch : index}`;
+      const key = `${item.name.toLowerCase().replace(/ /g, "_")}`;
       item.last_communication = data.dates[0];
       
       transformedData[key] = item;
