@@ -37,8 +37,6 @@ const ENV_CONFIG = {
   ],
 };
 
-
-
 const CONFIG = ENV_CONFIG[environment];
 if (!CONFIG) {
   throw new Error(`Environment ${environment} not supported`);
