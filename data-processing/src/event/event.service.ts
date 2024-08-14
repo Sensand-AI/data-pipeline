@@ -32,7 +32,7 @@ const ENV_CONFIG = {
      {
       deviceId: "A81758FFFE059875",
       workspaceId: "018ff0e4-3f67-70ec-b3a9-05590d85f9e4",
-      propertyId: "018ff130-3d9c-7956-a366-0b3f86f09dfa",
+      propertyId: "01914eca-c0b9-7319-a691-9f3a8fe928dc",
     },
   ],
 };
@@ -62,16 +62,16 @@ export class EventService {
       for (const property of CONFIG) {
         this.validateEventNNNCo(event);
         const { workspaceId, propertyId, deviceId } = property || {};
+        
+        if (deviceId !== event.detail.deviceId) {
+          throw new Error(
+            `Not the correct device id: ${event.detail.deviceId}`,
+          );
+        }
 
         if (!workspaceId || !propertyId) {
           throw new Error(
             `WorkspaceId or PropertyId not found for deviceId: ${event.detail.deviceId}`,
-          );
-        }
-
-        if (deviceId !== event.detail.deviceId) {
-          throw new Error(
-            `Not the correct device id: ${event.detail.deviceId}`,
           );
         }
   
