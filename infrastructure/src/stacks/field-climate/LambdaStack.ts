@@ -172,7 +172,7 @@ export class LambdaStack extends Stack {
   ) {
 
     const rule = new Rule(this, "FieldClimateScheduleRule", {
-      schedule: Schedule.rate(Duration.minutes(10))
+      schedule: Schedule.rate(Duration.minutes(5))
     });
 
     const queue = new Queue(this, "FieldClimateDeadLetterQueue");
