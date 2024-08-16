@@ -13,20 +13,23 @@ from aws_secretsmanager_caching import SecretCache, SecretCacheConfig
 
 from app.lib.queries import load_queries, QUERIES
 from app.lib.encoder import DateTimeEncoder
-    
 # from datadog_lambda.metric import lambda_metric
 
 is_dev = os.environ.get("IS_DEV", "False") == "True"
 
 DB = None
 
-def close_db():    
+def close_db():
     global DB
     if DB is not None:
         print('gracefully disconnecting db')
         DB.close()
+
+def signal_handler(_sig: int, _frame):
+    close_db()
     sys.exit(0)
-signal.signal(signal.SIGINT, lambda: close_db(DB))
+
+signal.signal(signal.SIGINT, signal_handler)
 
 client = botocore.session.get_session().create_client('secretsmanager')
 cache_config = SecretCacheConfig()
@@ -52,7 +55,7 @@ def init_db():
         port=secret_dict.get('port', 5432)
 
 
-    if DB is None or DB.closed:       
+    if DB is None or DB.closed:
         DB = psycopg2.connect(
             dbname=dbname,
             user=user,
@@ -108,13 +111,13 @@ def lambda_handler(event, _):
             'body': json.dumps({'error': f"Query {input_query} not found"})
         }
     print(input_query, input_parameters, q)
-    
+
     # Validate parameters against schema
     try:
         validate(instance=input_parameters, schema=q.get('schema'), format_checker=FormatChecker())
     except ValidationError as e:
         return {
-            'statusCode': 400, 
+            'statusCode': 400,
             'headers': {
                 'Content-Type': 'application/json'
             },
@@ -130,7 +133,7 @@ def lambda_handler(event, _):
         json_data = [dict(zip(column_names, row)) for row in rows]
 
         return {
-            'statusCode': 200, 
+            'statusCode': 200,
             'headers': {
                 'Content-Type': 'application/json'
             },
@@ -140,18 +143,20 @@ def lambda_handler(event, _):
     except psycopg2.Error as error:
         logger.error(error)
         return {
-            'statusCode': 500, 
+            'statusCode': 500,
             'headers': {
                 'Content-Type': 'application/json'
             },
-            'body': json.dumps({'error': error.message})
+            'body': json.dumps({'error': error.__str__()})
         }
     except Exception as error:
         logger.error(error)
         return {
-            'statusCode': 500, 
+            'statusCode': 500,
             'headers': {
                 'Content-Type': 'application/json'
             },
             'body': json.dumps({'error': True})
         }
+    finally:
+        close_db()

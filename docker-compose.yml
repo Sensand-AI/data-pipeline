@@ -37,6 +37,8 @@ services:
       - DD_AGENT_HOST=host.docker.internal
       - AWS_LAMBDA_FUNCTION_MEMORY_SIZE=1024
       - IS_DEV=True
+    depends_on:
+      - postgres
 
   vector-data-uploader:
     platform: linux/amd64
@@ -80,6 +82,8 @@ services:
       com.datadoghq.ad.logs: '[{"source": "docker-compose", "service": "vector-data-uploader"}]'
       com.datadoghq.tags.env: development
       com.datadoghq.tags.service: vector-data-uploader
+    depends_on:
+      - postgres
 
   load-test:
     container_name: load-test

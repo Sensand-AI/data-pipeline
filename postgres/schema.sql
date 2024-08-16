@@ -37,3 +37,15 @@ SELECT partman.create_parent(
 
 CREATE SCHEMA IF NOT EXISTS postgis;
 CREATE EXTENSION IF NOT EXISTS postgis SCHEMA postgis;
+CREATE EXTENSION IF NOT EXISTS pgcrypto SCHEMA postgis;
+
+CREATE TABLE postgis.feature(
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    workspace_id UUID NOT NULL,
+    property_id UUID NOT NULL,
+    geospatial_dataset_id UUID NOT NULL,
+    metadata JSONB,
+    geometry geometry(Geometry, 3857)
+);
+
+CREATE INDEX idx_postgis_feature_id ON postgis.feature(id);

@@ -25,6 +25,10 @@ data-processing-lambda:
 vector-data-uploader:
 	docker-compose up vector-data-uploader --build -d
 
+## ama: Runs ama lambda
+ama:
+	docker-compose up ama-lambda nginx --build -d
+
 ## stop: Stop
 stop:
 	docker-compose stop

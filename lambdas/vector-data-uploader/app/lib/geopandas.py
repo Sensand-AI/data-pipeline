@@ -1,5 +1,4 @@
 import os
-import json
 import logging
 import geopandas as gpd
 from sqlalchemy import engine
@@ -12,6 +11,7 @@ from app.events.events import VectorDataUploaderDetail
 # TODO: Make this configurable
 TABLE_NAME = 'feature'
 SCHEMA_NAME = 'postgis'
+TARGET_CRS = 'EPSG:3857'
 
 logger = logging.getLogger("VectorDataUploader")
 logger.setLevel(logging.INFO)
@@ -53,7 +53,7 @@ def get_gdf(path: str) -> gpd.GeoDataFrame:
     gdf_copy = read_gdf.copy()
     gdf_copy.drop(columns=['geometry'], inplace=True)
 
-    transformed_gdf['metadata'] = gdf_copy.apply(lambda row: json.dumps(row.to_dict()), axis=1)
+    transformed_gdf['metadata'] = gdf_copy.apply(lambda row: row.to_json(), axis=1)
     transformed_gdf.set_geometry(read_gdf['geometry'], inplace=True)
 
     return transformed_gdf
@@ -70,7 +70,20 @@ def write_to_postgis(gdf: gpd.GeoDataFrame, event: VectorDataUploaderDetail, eng
 
     gdf['workspace_id'] = event.workspace_id
     gdf['property_id'] = event.property_id
-    gdf['boundary_id'] = event.boundary_id
+    gdf['geospatial_dataset_id'] = event.geospatial_dataset_id
 
-    gdf.to_postgis(TABLE_NAME, engine, schema=SCHEMA_NAME, if_exists="append", index=True, dtype={"metadata": JSONB})
+    """
+    Always convert the GeoDataFrame to the target CRS before writing to PostGIS.
+    """
+    gdf.to_crs(TARGET_CRS, inplace=True)
 
+    try:
+        gdf.to_postgis(TABLE_NAME, engine, schema=SCHEMA_NAME, if_exists="append", index=False, dtype={"metadata": JSONB})
+    except ValueError as e:
+        logger.error(f"ValueError: {str(e)}")
+        # Log the first few rows of the GeoDataFrame
+        logger.info(gdf.columns)
+        logger.info(gdf.dtypes)
+        logger.info(gdf.head())
+    except Exception as e:
+        logger.error(f"Unexpected error: {str(e)}")
