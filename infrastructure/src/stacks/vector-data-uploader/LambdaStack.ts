@@ -22,6 +22,7 @@ interface LambdaStackProps extends StackProps {
   datadogApiKeySecretArn: string;
   datadogApiKeySecretKeyArn: string;
   uploadBucket: string;
+  defaultEventBusName: string;
   database: {
     secretArn: string;
     secretKeyArn: string;
@@ -59,6 +60,7 @@ export class LambdaStack extends Stack {
       datadogApiKeySecretArn,
       datadogApiKeySecretKeyArn,
       uploadBucket,
+      defaultEventBusName,
       database: {
         secretArn: databaseSecretArn,
         secretKeyArn: databaseSecretKeyArn,
@@ -75,6 +77,12 @@ export class LambdaStack extends Stack {
       this,
       `${id}EcrRepository`,
       ecrRepository,
+    );
+
+    const defaultEventBus = EventBus.fromEventBusName(
+      this,
+      "DefaultEventBus",
+      defaultEventBusName,
     );
 
     this.securityGroup = new SecurityGroup(this, "LambdaSecurityGroup", {
@@ -149,6 +157,14 @@ export class LambdaStack extends Stack {
                   `arn:aws:s3:::${uploadBucket}/*`,
                   `arn:aws:s3:::${uploadBucket}`,
                 ],
+              }),
+            ],
+          }),
+          defaultEventBusPutEvents: new PolicyDocument({
+            statements: [
+              new PolicyStatement({
+                actions: ["events:PutEvents"],
+                resources: [defaultEventBus.eventBusArn],
               }),
             ],
           }),
