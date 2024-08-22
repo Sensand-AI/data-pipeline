@@ -4,6 +4,6 @@ export const LAND_MANAGEMENT_KYSELY_PROVIDER: {
   provide: string;
   useValue: landManagementK;
 } = {
-  provide: 'kysely',
+  provide: 'landManagementKysely',
   useValue: db,
 };

@@ -4,6 +4,6 @@ export const PIPELINE_KYSELY_PROVIDER: {
   provide: string;
   useValue: pipelineK;
 } = {
-  provide: 'kysely',
+  provide: 'pipelineKysely',
   useValue: db,
 };

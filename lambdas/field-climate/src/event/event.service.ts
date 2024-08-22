@@ -63,9 +63,9 @@ export class EventService {
   private readonly logger = new Logger(EventService.name);
 
   constructor(
-    @Inject('kysely') 
+    @Inject('pipelineKysely') 
     private pipelineK: pipelineK,
-    @Inject('kysely') 
+    @Inject('landManagementKysely') 
     private landManagementK: landManagementK
   ) {}
 
@@ -82,6 +82,9 @@ export class EventService {
       // Get devices
       const devices = await this.landManagementK.selectFrom('public.device').selectAll().where('provider', '=', 'FIELD_CLIMATE').execute();
       console.log(devices);
+
+      const record = await this.pipelineK.selectFrom('partman.device_data').selectAll().executeTakeFirst();
+      console.log(record);
 
       // Loop through devices
       // Decrypt API keys
@@ -126,100 +129,100 @@ export class EventService {
         }
 
         // Get latest record from DB
-        const latestRecord = await this.getLastRecord(STATION_ID);
+        // const latestRecord = await this.getLastRecord(STATION_ID);
 
         const date = new Date().toUTCString();
 
         const method = 'GET';
         const path = `/station/${STATION_ID}`;
 
-        const signature = this.generateHMACSignature(
-          method,
-          path,
-          date,
-          PUBLIC_KEY,
-          PRIVATE_KEY,
-        );
+        // const signature = this.generateHMACSignature(
+        //   method,
+        //   path,
+        //   date,
+        //   PUBLIC_KEY,
+        //   PRIVATE_KEY,
+        // );
 
-        const requestOptions = this.createRequestOptions(
-          method,
-          path,
-          date,
-          signature,
-          PUBLIC_KEY,
-        );
+        // const requestOptions = this.createRequestOptions(
+        //   method,
+        //   path,
+        //   date,
+        //   signature,
+        //   PUBLIC_KEY,
+        // );
 
-        const stationData: StationData = await this.retrieveStationData(
-          requestOptions,
-          STATION_ID,
-        );
-        this.validateStationDataPayload(stationData);
+        // const stationData: StationData = await this.retrieveStationData(
+        //   requestOptions,
+        //   STATION_ID,
+        // );
+        // this.validateStationDataPayload(stationData);
 
 
-        if (!stationData) continue;
+        // if (!stationData) continue;
 
-        let currentTs = undefined;
-        let previousTs = undefined;
-        if (latestRecord) {
-          const currentUTC = fromZonedTime(new Date(stationData.dates.last_communication), stationData.position.timezoneCode);
-          currentTs = new Date(
-            currentUTC,
-          ).getTime();
-          previousTs = new Date(latestRecord.ts).getTime();
-        }
+        // let currentTs = undefined;
+        // let previousTs = undefined;
+        // if (latestRecord) {
+        //   const currentUTC = fromZonedTime(new Date(stationData.dates.last_communication), stationData.position.timezoneCode);
+        //   currentTs = new Date(
+        //     currentUTC,
+        //   ).getTime();
+        //   previousTs = new Date(latestRecord.ts).getTime();
+        // }
 
-        if (
-          latestRecord === undefined ||
-          (latestRecord && currentTs !== previousTs)
-        ) {
-          // Get sensor data
-          const method = 'POST';
-          const path = `/data/${STATION_ID}/raw/last/1`;
-          const signature = this.generateHMACSignature(
-            method,
-            path,
-            date,
-            PUBLIC_KEY,
-            PRIVATE_KEY,
-          );
+        // if (
+        //   latestRecord === undefined ||
+        //   (latestRecord && currentTs !== previousTs)
+        // ) {
+        //   // Get sensor data
+        //   const method = 'POST';
+        //   const path = `/data/${STATION_ID}/raw/last/1`;
+        //   const signature = this.generateHMACSignature(
+        //     method,
+        //     path,
+        //     date,
+        //     PUBLIC_KEY,
+        //     PRIVATE_KEY,
+        //   );
 
-          const requestOptions = this.createRequestOptions(
-            method,
-            path,
-            date,
-            signature,
-            PUBLIC_KEY,
-          );
+        //   const requestOptions = this.createRequestOptions(
+        //     method,
+        //     path,
+        //     date,
+        //     signature,
+        //     PUBLIC_KEY,
+        //   );
 
-          const sensordata: SensorData = await this.retrieveStationData(
-            requestOptions,
-            STATION_ID,
-          );
-          this.validateSensorDataPayload(sensordata);
+        //   const sensordata: SensorData = await this.retrieveStationData(
+        //     requestOptions,
+        //     STATION_ID,
+        //   );
+        //   this.validateSensorDataPayload(sensordata);
 
-          const formattedSensorData = this.formatSensorData(sensordata);
+        //   const formattedSensorData = this.formatSensorData(sensordata);
 
-          stationData.sensorData = formattedSensorData;
+        //   stationData.sensorData = formattedSensorData;
         
-          // Store timestamp as UTC
-          const ts = fromZonedTime(new Date(stationData.dates.last_communication), stationData.position.timezoneCode);
-          const formattedDate = format(ts, 'yyyy-MM-dd HH:mm:ss');
+        //   // Store timestamp as UTC
+        //   const ts = fromZonedTime(new Date(stationData.dates.last_communication), stationData.position.timezoneCode);
+        //   const formattedDate = format(ts, 'yyyy-MM-dd HH:mm:ss');
           
-          await this.pipelineK
-            .insertInto('partman.device_data')
-            .values({
-              workspace_id: workspaceId as string,
-              property_id: propertyId as string,
-              device_id: TOORADIN_STATION_ID,
-              ts: new Date(formattedDate),
-              reading: JSON.stringify(stationData),
-              source: 'FieldClimate',
-              name: stationData.info.device_name,
-              type: stationData.info.device_name,
-            })
-            .returningAll()
-            .execute();
-        }
+        //   await this.pipelineK
+        //     .insertInto('partman.device_data')
+        //     .values({
+        //       workspace_id: workspaceId as string,
+        //       property_id: propertyId as string,
+        //       device_id: TOORADIN_STATION_ID,
+        //       ts: new Date(formattedDate),
+        //       reading: JSON.stringify(stationData),
+        //       source: 'FieldClimate',
+        //       name: stationData.info.device_name,
+        //       type: stationData.info.device_name,
+        //     })
+        //     .returningAll()
+        //     .execute();
+        // }
       }
     } else {
       // Based on event bus rules, we should never get here
