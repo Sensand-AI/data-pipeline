@@ -9,14 +9,14 @@ const secretName = process.env.DB_CREDENTIALS_SECRET_NAME;
 const endpoint = process.env.DB_PROXY_ENDPOINT;
 
 const DB_CONNECTION_SCHEMA = z.object({
-  POSTGRES_USER: z.string(),
-  POSTGRES_PASSWORD: z.string(),
-  POSTGRES_DB: z.string(),
-  POSTGRES_PORT: zStringAsNumber,
-  POSTGRES_HOST: z.string().min(1),
+  LM_POSTGRES_USER: z.string(),
+  LM_POSTGRES_PASSWORD: z.string(),
+  LM_POSTGRES_DB: z.string(),
+  LM_POSTGRES_PORT: zStringAsNumber,
+  LM_POSTGRES_HOST: z.string().min(1),
 });
 
-export async function getDBSecrets(secretName: string) {
+export async function getLandManagementDBSecrets(secretName: string) {
   const secretsManagerClient = new SecretsManager({});
 
   const secret = await secretsManagerClient
@@ -42,13 +42,13 @@ export async function getDBSecrets(secretName: string) {
   };
 }
 
-export async function getDbConnection() {
+export async function getLandManagementDbConnection() {
   try {
     if (process.env.ENVIRONMENT === 'development') {
       return DB_CONNECTION_SCHEMA.parse(process.env);
     }
 
-    return DB_CONNECTION_SCHEMA.parse(await getDBSecrets(secretName));
+    return DB_CONNECTION_SCHEMA.parse(await getLandManagementDBSecrets(secretName));
   } catch (err) {
     if (err instanceof ZodError) {
       logger.error({

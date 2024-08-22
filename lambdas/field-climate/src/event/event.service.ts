@@ -2,7 +2,8 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 import { EventBridgeEvent } from '../types/eventbridge';
 import StationDataSchema from '../schema/station-data.schema.json';
 import SensorDataSchema from '../schema/sensor-data.schema.json';
-import { K } from '../lib/database/db';
+import { pipelineK } from '../lib/database/pipeline-db';
+import { landManagementK } from '../lib/database/land-management-db';
 import axios from 'axios';
 import { createHmac } from 'crypto';
 import { StationData, SensorData, FormattedSensorData } from './types';
@@ -61,16 +62,32 @@ if (!CONFIG) {
 export class EventService {
   private readonly logger = new Logger(EventService.name);
 
-  constructor(@Inject('kysely') private k: K) {}
+  constructor(
+    @Inject('kysely') 
+    private pipelineK: pipelineK,
+    @Inject('kysely') 
+    private landManagementK: landManagementK
+  ) {}
 
   /**
    * Processes an event from AWS EventBridge
    * @param event
    */
   public async process(event: EventBridgeEvent) {
+    // Recieve event
     if (event.source === 'aws.events') {
       let PUBLIC_KEY;
       let PRIVATE_KEY;
+
+      // Get devices
+      const devices = await this.landManagementK.selectFrom('public.device').selectAll().where('provider', '=', 'FIELD_CLIMATE').execute();
+      console.log(devices);
+
+      // Loop through devices
+      // Decrypt API keys
+      // Create and authenticate request with the API keys
+      // Request data
+      // Persist data
 
       if (environment !== 'development') {
         const secretsManager = new SecretsManager();
@@ -188,7 +205,7 @@ export class EventService {
           const ts = fromZonedTime(new Date(stationData.dates.last_communication), stationData.position.timezoneCode);
           const formattedDate = format(ts, 'yyyy-MM-dd HH:mm:ss');
           
-          await this.k
+          await this.pipelineK
             .insertInto('partman.device_data')
             .values({
               workspace_id: workspaceId as string,
@@ -264,7 +281,7 @@ export class EventService {
   }
 
   private async getLastRecord(stationId: string) {
-    return await this.k
+    return await this.pipelineK
       .selectFrom('partman.device_data')
       .selectAll()
       .where('device_id', '=', stationId)
