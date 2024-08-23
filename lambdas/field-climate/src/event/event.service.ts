@@ -78,14 +78,7 @@ export class EventService {
         throw new Error('No devices found');
       }
 
-      // Loop through devices
-      // Decrypt API keys
-      // Create and authenticate request with the API keys
-      // Request data
-      // Persist data
-
       for (const device of devices) {
-        this.logger.log('DEVICE', device.device_id);
         const connectionConfiguration: FieldClimateConnectionConfiguration = device.connection_configuration;
         if (
           !connectionConfiguration ||
@@ -94,11 +87,8 @@ export class EventService {
           this.logger.error('Invalid connection configuration');
           continue;
         }
-        this.logger.log('DEVICE', connectionConfiguration);
         const PUBLIC_KEY = await this.awsCryptoService.decrypt(connectionConfiguration.publicApiKey);
-        this.logger.log(PUBLIC_KEY)
         const PRIVATE_KEY = await this.awsCryptoService.decrypt(connectionConfiguration.privateApiKey);
-        this.logger.log(PRIVATE_KEY)
       
         // Get latest record from DB
         const latestRecord = await this.getLastRecord(device.device_id);
@@ -170,7 +160,7 @@ export class EventService {
             requestOptions,
             device.id,
           );
-          
+
           if (!sensordata) continue;
 
           this.validateSensorDataPayload(sensordata);
