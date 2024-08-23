@@ -21,11 +21,7 @@ interface LambdaStackProps extends StackProps {
   serviceName: string;
   datadogApiKeySecretArn: string;
   datadogApiKeySecretKeyArn: string;
-  fieldClimatePublicApiKeySecretArn: string;
-  fieldClimatePublicApiKeySecretKeyArn: string;
-  fieldClimatePrivateApiKeySecretArn: string;
-  fieldClimatePrivateApiKeySecretKeyArn: string;
-  database: {
+  pipelineDatabase: {
     secretArn: string;
     secretKeyArn: string;
     secretName: string;
@@ -54,15 +50,11 @@ export class LambdaStack extends Stack {
       ecrRepository,
       datadogApiKeySecretArn,
       datadogApiKeySecretKeyArn,
-      fieldClimatePublicApiKeySecretArn,
-      fieldClimatePublicApiKeySecretKeyArn,
-      fieldClimatePrivateApiKeySecretArn,
-      fieldClimatePrivateApiKeySecretKeyArn,
-      database: {
-        secretArn: databaseSecretArn,
-        secretKeyArn: databaseSecretKeyArn,
-        secretName: databaseSecretName,
-        endpoint: databaseEndpoint,
+      pipelineDatabase: {
+        secretArn: pipelineDatabaseSecretArn,
+        secretKeyArn: pipelineDatabaseSecretKeyArn,
+        secretName: pipelineDatabaseSecretName,
+        endpoint: pipelineDatabaseEndpoint,
       },
       apiEncryptionWrapperKeyArn,
     } = props;
@@ -121,7 +113,7 @@ export class LambdaStack extends Stack {
                   "secretsmanager:GetSecretValue",
                   "secretsmanager:DescribeSecret",
                 ],
-                resources: [datadogApiKeySecretArn, databaseSecretArn, fieldClimatePrivateApiKeySecretArn, fieldClimatePublicApiKeySecretArn],
+                resources: [datadogApiKeySecretArn, pipelineDatabaseSecretArn],
               }),
             ],
           }),
@@ -129,7 +121,7 @@ export class LambdaStack extends Stack {
             statements: [
               new PolicyStatement({
                 actions: ["kms:Decrypt", "kms:DescribeKey"],
-                resources: [datadogApiKeySecretKeyArn, databaseSecretKeyArn, fieldClimatePrivateApiKeySecretKeyArn, fieldClimatePublicApiKeySecretKeyArn],
+                resources: [datadogApiKeySecretKeyArn, pipelineDatabaseSecretKeyArn],
               }),
             ],
           }),
@@ -147,16 +139,13 @@ export class LambdaStack extends Stack {
     this._lambda.addEnvironment("DD_SERVICE", serviceName);
     this._lambda.addEnvironment("DD_ENV", environment);
 
-    this._lambda.addEnvironment("FIELD_CLIMATE_PUBLIC_KEY_ARN", fieldClimatePublicApiKeySecretArn);
-    this._lambda.addEnvironment("FIELD_CLIMATE_PRIVATE_KEY_ARN", fieldClimatePrivateApiKeySecretArn);
-    
     this._lambda.addEnvironment("ENVIRONMENT", environment);
     this._lambda.addEnvironment("NODE_ENV", "production");
     this._lambda.addEnvironment(
       "DB_CREDENTIALS_SECRET_NAME",
-      databaseSecretName,
+      pipelineDatabaseSecretName,
     );
-    this._lambda.addEnvironment("DB_PROXY_ENDPOINT", databaseEndpoint);
+    this._lambda.addEnvironment("DB_PROXY_ENDPOINT", pipelineDatabaseEndpoint);
     this._lambda.addEnvironment("API_ENCRYPTION_WRAPPER_KEY_ARN", apiEncryptionWrapperKeyArn);
 
     // Set the log level to DEBUG in the staging environment.
