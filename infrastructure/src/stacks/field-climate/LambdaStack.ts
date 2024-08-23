@@ -36,6 +36,7 @@ interface LambdaStackProps extends StackProps {
     repositoryArn: string;
     imageTag: string;
   };
+  apiEncryptionWrapperKeyArn: string;
 }
 
 export class LambdaStack extends Stack {
@@ -63,6 +64,7 @@ export class LambdaStack extends Stack {
         secretName: databaseSecretName,
         endpoint: databaseEndpoint,
       },
+      apiEncryptionWrapperKeyArn,
     } = props;
 
     const ecrRepo = Repository.fromRepositoryAttributes(
@@ -155,6 +157,7 @@ export class LambdaStack extends Stack {
       databaseSecretName,
     );
     this._lambda.addEnvironment("DB_PROXY_ENDPOINT", databaseEndpoint);
+    this._lambda.addEnvironment("API_ENCRYPTION_WRAPPER_KEY_ARN", apiEncryptionWrapperKeyArn);
 
     // Set the log level to DEBUG in the staging environment.
     // This is useful for debugging the Datadog Lambda extension.

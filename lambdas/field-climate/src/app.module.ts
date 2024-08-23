@@ -4,6 +4,7 @@ import { LoggerModule } from 'nestjs-pino';
 import { EventService } from './event/event.service';
 import { PIPELINE_KYSELY_PROVIDER } from './lib/providers/pipeline-kysely.provider';
 import { LAND_MANAGEMENT_KYSELY_PROVIDER } from './lib/providers/land-management-kysely.provider';
+import { AwsCryptoService } from './lib/services/aws-crypto.service';
 
 const options =
   process.env.environment === 'development'
@@ -22,8 +23,12 @@ const options =
       }
     : {};
 
+const services = [
+  AwsCryptoService,
+  EventService,
+]
 @Module({
   imports: [LoggerModule.forRoot(options), EventModule],
-  providers: [EventService, PIPELINE_KYSELY_PROVIDER, LAND_MANAGEMENT_KYSELY_PROVIDER],
+  providers: [...services, PIPELINE_KYSELY_PROVIDER, LAND_MANAGEMENT_KYSELY_PROVIDER],
 })
 export class AppModule {}

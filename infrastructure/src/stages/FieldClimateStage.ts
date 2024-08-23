@@ -84,6 +84,7 @@ export class FieldClimateStage extends Stage {
         secretName: Fn.importValue(STORAGE_DATABASE_SECRET_NAME_OUTPUT_NAME),
         endpoint: Fn.importValue(STORAGE_DATABASE_PROXY_ENDPOINT_OUTPUT_NAME),
       },
+      apiEncryptionWrapperKeyArn: Fn.importValue("KmsStackEncryptionWrapperKeyArn"),
       tags: this.getTags(props.environment),
       env: this.getEnvProps(props),
     });

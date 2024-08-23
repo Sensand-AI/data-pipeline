@@ -15,6 +15,7 @@ export interface DeviceDataTable {
 
 export interface LandManagementDatabase {
   ['public.device']: DeviceTable;
+  ['public.property']: Property;
 }
 
 export interface DeviceTable {
@@ -31,4 +32,17 @@ export interface DeviceTable {
   display_configuration?: unknown
   property_id: string;
   property: string;
+}
+
+export interface Property {
+  id: string;
+  created_time: Date;
+  updated_time: Date;
+  status: string;
+  type: 'PROJECT | FARM';
+  name: string;
+  description: string;
+  address: string;
+  location: number;
+  workspace_id: string;
 }
