@@ -137,6 +137,14 @@ export class LambdaStack extends Stack {
               }),
             ],
           }),
+          decryptKms: new PolicyDocument({
+            statements: [
+              new PolicyStatement({
+                actions: ["kms:Decrypt", "kms:DescribeKey"],
+                resources: [apiEncryptionWrapperKeyArn],
+              }),
+            ],
+          }),
         },
       },
     );
