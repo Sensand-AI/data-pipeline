@@ -8,14 +8,6 @@ const logger = new Logger('ENV');
 const secretName = process.env.LM_DB_CREDENTIALS_SECRET_NAME;
 const endpoint = process.env.LM_DB_PROXY_ENDPOINT;
 
-const LOCAL_DB_CONNECTION_SCHEMA = z.object({
-  LM_POSTGRES_USER: z.string(),
-  LM_POSTGRES_PASSWORD: z.string(),
-  LM_POSTGRES_DB: z.string(),
-  LM_POSTGRES_PORT: zStringAsNumber,
-  LM_POSTGRES_HOST: z.string().min(1),
-});
-
 const DB_CONNECTION_SCHEMA = z.object({
   POSTGRES_USER: z.string(),
   POSTGRES_PASSWORD: z.string(),
@@ -53,7 +45,14 @@ export async function getLandManagementDBSecrets(secretName: string) {
 export async function getLandManagementDbConnection() {
   try {
     if (process.env.ENVIRONMENT === 'development') {
-      return LOCAL_DB_CONNECTION_SCHEMA.parse(process.env);
+      const localEnvironmentDbConnection = {
+        POSTGRES_USER: process.env.LM_POSTGRES_USER,
+        POSTGRES_PASSWORD: process.env.LM_POSTGRES_PASSWORD,
+        POSTGRES_DB: process.env.LM_POSTGRES_DB,
+        POSTGRES_PORT: process.env.LM_POSTGRES_PORT,
+        POSTGRES_HOST: process.env.LM_POSTGRES_HOST,
+      };
+      return DB_CONNECTION_SCHEMA.parse(localEnvironmentDbConnection);
     }
 
     return DB_CONNECTION_SCHEMA.parse(await getLandManagementDBSecrets(secretName));

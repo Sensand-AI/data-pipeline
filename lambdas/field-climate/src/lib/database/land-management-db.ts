@@ -23,11 +23,11 @@ export const db = new Kysely<LandManagementDatabase>({
     pool: async function () {
       const connection = await getLandManagementDbConnection();
       const options: PoolConfig = {
-        host: connection.LM_POSTGRES_HOST,
-        port: Number(connection.LM_POSTGRES_PORT),
-        database: connection.LM_POSTGRES_DB,
-        user: connection.LM_POSTGRES_USER,
-        password: connection.LM_POSTGRES_PASSWORD,
+        host:  connection.POSTGRES_HOST,
+        port: Number(connection.POSTGRES_PORT),
+        database: connection.POSTGRES_DB,
+        user: connection.POSTGRES_USER,
+        password: connection.POSTGRES_PASSWORD,
         ssl:
           process.env.ENVIRONMENT === 'development'
             ? undefined
