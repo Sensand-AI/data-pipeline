@@ -27,6 +27,12 @@ interface LambdaStackProps extends StackProps {
     secretName: string;
     endpoint: string;
   };
+  landManagementDatabase: {
+    secretArn: string;
+    secretKeyArn: string;
+    secretName: string;
+    endpoint: string;
+  };
   ecrRepository: {
     repositoryName: string;
     repositoryArn: string;
@@ -55,6 +61,12 @@ export class LambdaStack extends Stack {
         secretKeyArn: pipelineDatabaseSecretKeyArn,
         secretName: pipelineDatabaseSecretName,
         endpoint: pipelineDatabaseEndpoint,
+      },
+      landManagementDatabase: {
+        secretArn: landManagementDatabaseSecretArn,
+        secretKeyArn: landManagementDatabaseSecretKeyArn,
+        secretName: landManagementDatabaseSecretName,
+        endpoint: landManagementDatabaseEndpoint,
       },
       apiEncryptionWrapperKeyArn,
     } = props;
@@ -113,7 +125,7 @@ export class LambdaStack extends Stack {
                   "secretsmanager:GetSecretValue",
                   "secretsmanager:DescribeSecret",
                 ],
-                resources: [datadogApiKeySecretArn, pipelineDatabaseSecretArn],
+                resources: [datadogApiKeySecretArn, pipelineDatabaseSecretArn, landManagementDatabaseSecretArn],
               }),
             ],
           }),
@@ -121,7 +133,7 @@ export class LambdaStack extends Stack {
             statements: [
               new PolicyStatement({
                 actions: ["kms:Decrypt", "kms:DescribeKey"],
-                resources: [datadogApiKeySecretKeyArn, pipelineDatabaseSecretKeyArn],
+                resources: [datadogApiKeySecretKeyArn, pipelineDatabaseSecretKeyArn, landManagementDatabaseSecretKeyArn],
               }),
             ],
           }),
@@ -146,6 +158,11 @@ export class LambdaStack extends Stack {
       pipelineDatabaseSecretName,
     );
     this._lambda.addEnvironment("DB_PROXY_ENDPOINT", pipelineDatabaseEndpoint);
+    this._lambda.addEnvironment(
+      "LM_CREDENTIALS_SECRET_NAME",
+      landManagementDatabaseSecretName,
+    );
+    this._lambda.addEnvironment("LM_DB_PROXY_ENDPOINT", landManagementDatabaseEndpoint);
     this._lambda.addEnvironment("API_ENCRYPTION_WRAPPER_KEY_ARN", apiEncryptionWrapperKeyArn);
 
     // Set the log level to DEBUG in the staging environment.

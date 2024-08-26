@@ -80,6 +80,12 @@ export class FieldClimateStage extends Stage {
         secretName: Fn.importValue(STORAGE_DATABASE_SECRET_NAME_OUTPUT_NAME),
         endpoint: Fn.importValue(STORAGE_DATABASE_PROXY_ENDPOINT_OUTPUT_NAME),
       },
+      landManagementDatabase: {
+        secretArn: 'secretArn',
+        secretKeyArn: Fn.importValue('ExampleAPICredentialsCustomerManagedKeyKeyArn'),
+        secretName:'ExampleAPICredentials',
+        endpoint: 'exampleapi-cluster.cluster-ro-cevlsw05wlfq.us-east-1.rds.amazonaws.com',
+      },
       apiEncryptionWrapperKeyArn: Fn.importValue("KmsStackEncryptionWrapperKeyArn"),
       tags: this.getTags(props.environment),
       env: this.getEnvProps(props),
