@@ -1,7 +1,7 @@
 import { Kysely, PostgresDialect } from "kysely";
 import { Pool, PoolConfig } from "pg";
 import { Database } from "./types";
-import { getDbConnection } from "../secret";
+import { getPipelineDbConnection } from "../pipeline-db-secret";
 
 declare module "pg" {
   interface PoolError extends Error {
@@ -16,12 +16,12 @@ declare module "pg" {
   }
 }
 
-export type K = Kysely<Database>;
+export type PipelineK = Kysely<Database>;
 
 export const db = new Kysely<Database>({
   dialect: new PostgresDialect({
     pool: async function () {
-      const connection = await getDbConnection();
+      const connection = await getPipelineDbConnection();
       const options: PoolConfig = {
         host: connection.POSTGRES_HOST,
         port: Number(connection.POSTGRES_PORT),

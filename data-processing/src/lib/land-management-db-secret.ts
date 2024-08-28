@@ -5,8 +5,8 @@ import { SecretsManager } from "aws-sdk";
 const zStringAsNumber = z.string().refine((val) => !isNaN(Number(val)));
 
 const logger = new Logger("ENV");
-const secretName = process.env.DB_CREDENTIALS_SECRET_NAME;
-const endpoint = process.env.DB_PROXY_ENDPOINT;
+const secretName = process.env.LM_DB_CREDENTIALS_SECRET_NAME;
+const endpoint = process.env.LM_DB_PROXY_ENDPOINT;
 
 const DB_CONNECTION_SCHEMA = z.object({
   POSTGRES_USER: z.string(),
@@ -16,7 +16,7 @@ const DB_CONNECTION_SCHEMA = z.object({
   POSTGRES_HOST: z.string().min(1),
 });
 
-export async function getDBSecrets(secretName: string) {
+export async function getLandManagementDBSecrets(secretName: string) {
   const secretsManagerClient = new SecretsManager({});
 
   const secret = await secretsManagerClient
@@ -42,13 +42,13 @@ export async function getDBSecrets(secretName: string) {
   };
 }
 
-export async function getDbConnection() {
+export async function getLandManagementDbConnection() {
   try {
     if (process.env.ENVIRONMENT === "development") {
       return DB_CONNECTION_SCHEMA.parse(process.env);
     }
 
-    return DB_CONNECTION_SCHEMA.parse(await getDBSecrets(secretName));
+    return DB_CONNECTION_SCHEMA.parse(await getLandManagementDBSecrets(secretName));
   } catch (err) {
     if (err instanceof ZodError) {
       logger.error({
