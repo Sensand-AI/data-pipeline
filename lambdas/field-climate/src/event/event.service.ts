@@ -2,8 +2,8 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 import { EventBridgeEvent } from '../types/eventbridge';
 import StationDataSchema from '../schema/station-data.schema.json';
 import SensorDataSchema from '../schema/sensor-data.schema.json';
-import { pipelineK } from '../lib/database/pipeline-db';
-import { landManagementK } from '../lib/database/land-management-db';
+import { PipelineK } from '../lib/database/pipeline-db';
+import { LandManagementK } from '../lib/database/land-management-db';
 import axios from 'axios';
 import { createHmac } from 'crypto';
 import { StationData, SensorData, FormattedSensorData } from './types';
@@ -38,9 +38,9 @@ export class EventService {
 
   constructor(
     @Inject('pipelineKysely') 
-    private pipelineK: pipelineK,
+    private pipelineK: PipelineK,
     @Inject('landManagementKysely') 
-    private landManagementK: landManagementK,
+    private landManagementK: LandManagementK,
     private awsCryptoService: AwsCryptoService,
   ) {}
 
