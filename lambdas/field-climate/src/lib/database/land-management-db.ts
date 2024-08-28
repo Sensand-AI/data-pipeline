@@ -16,7 +16,7 @@ declare module 'pg' {
   }
 }
 
-export type landManagementK = Kysely<LandManagementDatabase>;
+export type LandManagementK = Kysely<LandManagementDatabase>;
 
 export const db = new Kysely<LandManagementDatabase>({
   dialect: new PostgresDialect({

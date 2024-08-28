@@ -1,8 +1,8 @@
-import { db, pipelineK } from '../database/pipeline-db';
+import { db, PipelineK } from '../database/pipeline-db';
 
 export const PIPELINE_KYSELY_PROVIDER: {
   provide: string;
-  useValue: pipelineK;
+  useValue: PipelineK;
 } = {
   provide: 'pipelineKysely',
   useValue: db,

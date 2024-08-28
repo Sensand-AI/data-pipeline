@@ -16,7 +16,7 @@ declare module 'pg' {
   }
 }
 
-export type pipelineK = Kysely<PipelineDatabase>;
+export type PipelineK = Kysely<PipelineDatabase>;
 
 export const db = new Kysely<PipelineDatabase>({
   dialect: new PostgresDialect({
