@@ -1,4 +1,4 @@
-export interface Database {
+export interface PipelineDatabase {
   ["partman.device_data"]: DeviceDataTable;
 }
 

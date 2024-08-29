@@ -1,37 +1,22 @@
 import { Inject, Injectable, Logger } from "@nestjs/common";
 import Ajv from "ajv";
-import { K } from "src/lib/database/db";
 import { EventBridgeEvent } from "../types/eventbridge";
 import NNNCoSchema from "../schema/nnnco.schema.json";
+import { PipelineK } from '../lib/database/pipeline-db';
+import { LandManagementK } from '../lib/database/land-management-db';
 
 const ajv = new Ajv({ allErrors: true });
-
-const environment = process.env.ENVIRONMENT as "staging" | "production";
-const ENV_CONFIG = {
-  staging: {
-    ["A81758FFFE059875"]: {
-      workspaceId: "018d0aad-cb52-78ec-82e0-8c955c781ea4",
-      propertyId: "018d9a67-e583-7dc6-af3d-9bdb398b0f0b",
-    },
-  },
-  production: {
-    ["A81758FFFE059875"]: {
-      workspaceId: "018ff0e4-3f67-70ec-b3a9-05590d85f9e4",
-      propertyId: "018ff130-3d9c-7956-a366-0b3f86f09dfa",
-    },
-  },
-};
-
-const CONFIG = ENV_CONFIG[environment];
-if (!CONFIG) {
-  throw new Error(`Environment ${environment} not supported`);
-}
 
 @Injectable()
 export class EventService {
   private readonly logger = new Logger(EventService.name);
 
-  constructor(@Inject("kysely") private k: K) {}
+  constructor(    
+    @Inject('pipelineKysely') 
+    private pipelineK: PipelineK,
+    @Inject('landManagementKysely') 
+    private landManagementK: LandManagementK,
+  ) {}
 
   /**
    * Processes an event from AWS EventBridge
@@ -43,18 +28,38 @@ export class EventService {
       event["detail-type"] === "data-processing.NNNCO.readyToProcess"
     ) {
       this.validateEventNNNCo(event);
-      const { workspaceId, propertyId } = CONFIG[event.detail.deviceId] || {};
-      if (!workspaceId || !propertyId) {
+
+      // Get device
+      const device = await this.landManagementK
+        .selectFrom('public.device')
+        .innerJoin('public.property', (j) =>
+          j
+            .onRef('public.property.id', '=', 'public.device.property_id')
+            .on('public.property.status', '=', 'ENABLED'),
+        )
+        .select([
+          'public.device.id',
+          'public.device.device_id',
+          'public.device.connection_configuration',
+          'public.device.property_id',
+          'public.property.workspace_id',
+        ])
+        .where('public.device.device_id', '=', event.detail.deviceId)
+        .executeTakeFirst();
+      
+      this.logger.log(device);
+
+      if (!device) {
         throw new Error(
-          `WorkspaceId or PropertyId not found for deviceId: ${event.detail.deviceId}`,
+          `Could not find device: ${event.detail.deviceId}`,
         );
       }
 
-      await this.k
+      await this.pipelineK
         .insertInto("partman.device_data")
         .values({
-          workspace_id: workspaceId as string,
-          property_id: propertyId as string,
+          workspace_id: device.workspace_id as string,
+          property_id: device.property_id as string,
           device_id: event.detail.deviceId,
           ts: new Date(event.detail.ts),
           reading: JSON.stringify(event.detail),
