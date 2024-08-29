@@ -75,7 +75,7 @@ export class DataProcessingStage extends Stage {
           detailType: [DATA_PROCESSING_EVENT_SOURCE_DETAIL_TYPE],
         },
       },
-      database: {
+      pipelineDatabase: {
         secretArn: Fn.importValue(STORAGE_DATABASE_SECRET_ARN_OUTPUT_NAME),
         secretKeyArn: Fn.importValue(
           STORAGE_DATABASE_SECRET_KEY_ARN_OUTPUT_NAME,

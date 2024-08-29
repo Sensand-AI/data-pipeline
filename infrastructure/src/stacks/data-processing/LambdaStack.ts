@@ -21,7 +21,13 @@ interface LambdaStackProps extends StackProps {
   serviceName: string;
   datadogApiKeySecretArn: string;
   datadogApiKeySecretKeyArn: string;
-  database: {
+  pipelineDatabase: {
+    secretArn: string;
+    secretKeyArn: string;
+    secretName: string;
+    endpoint: string;
+  };
+  landManagementDatabase: {
     secretArn: string;
     secretKeyArn: string;
     secretName: string;
@@ -57,11 +63,17 @@ export class LambdaStack extends Stack {
       ecrRepository,
       datadogApiKeySecretArn,
       datadogApiKeySecretKeyArn,
-      database: {
-        secretArn: databaseSecretArn,
-        secretKeyArn: databaseSecretKeyArn,
-        secretName: databaseSecretName,
-        endpoint: databaseEndpoint,
+      pipelineDatabase: {
+        secretArn: pipelineDatabaseSecretArn,
+        secretKeyArn: pipelineDatabaseSecretKeyArn,
+        secretName: pipelineDatabaseSecretName,
+        endpoint: pipelineDatabaseEndpoint,
+      },
+      landManagementDatabase: {
+        secretArn: landManagementDatabaseSecretArn,
+        secretKeyArn: landManagementDatabaseSecretKeyArn,
+        secretName: landManagementDatabaseSecretName,
+        endpoint: landManagementDatabaseEndpoint,
       },
     } = props;
 
@@ -119,7 +131,7 @@ export class LambdaStack extends Stack {
                   "secretsmanager:GetSecretValue",
                   "secretsmanager:DescribeSecret",
                 ],
-                resources: [datadogApiKeySecretArn, databaseSecretArn],
+                resources: [datadogApiKeySecretArn, pipelineDatabaseSecretArn, landManagementDatabaseSecretArn],
               }),
             ],
           }),
@@ -127,7 +139,7 @@ export class LambdaStack extends Stack {
             statements: [
               new PolicyStatement({
                 actions: ["kms:Decrypt", "kms:DescribeKey"],
-                resources: [datadogApiKeySecretKeyArn, databaseSecretKeyArn],
+                resources: [datadogApiKeySecretKeyArn, pipelineDatabaseSecretKeyArn, landManagementDatabaseSecretKeyArn],
               }),
             ],
           }),
@@ -153,8 +165,10 @@ export class LambdaStack extends Stack {
     // Set the lambda environment variables.
     lambda.addEnvironment("ENVIRONMENT", environment);
     lambda.addEnvironment("NODE_ENV", "production");
-    lambda.addEnvironment("DB_CREDENTIALS_SECRET_NAME", databaseSecretName);
-    lambda.addEnvironment("DB_PROXY_ENDPOINT", databaseEndpoint);
+    lambda.addEnvironment("DB_CREDENTIALS_SECRET_NAME", pipelineDatabaseSecretName);
+    lambda.addEnvironment("DB_PROXY_ENDPOINT", pipelineDatabaseEndpoint);
+    lambda.addEnvironment("LM_DB_CREDENTIALS_SECRET_NAME", landManagementDatabaseSecretName);
+    lambda.addEnvironment("LM_DB_PROXY_ENDPOINT", landManagementDatabaseEndpoint);
 
     this.addEventSource(props.eventSource, lambda);
   }
