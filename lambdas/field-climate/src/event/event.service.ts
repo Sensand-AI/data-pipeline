@@ -118,10 +118,11 @@ export class EventService {
           requestOptions,
           device.device_id,
         );
-        this.validateStationDataPayload(stationData);
-
-
         if (!stationData) continue;
+        
+        const validPayload = this.validateStationDataPayload(stationData);
+
+        if (!validPayload) continue;
 
         let currentTs = undefined;
         let previousTs = undefined;
@@ -267,13 +268,14 @@ export class EventService {
         message: 'Valid event',
         payload: data,
       });
+      return true;
     } else {
       this.logger.error({
         message: 'Invalid event',
         payload: data,
         errors: validate.errors,
       });
-      throw new Error('Invalid event');
+      return false;
     }
   }
 
