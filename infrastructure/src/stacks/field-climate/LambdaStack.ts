@@ -167,7 +167,7 @@ export class LambdaStack extends Stack {
     );
     this._lambda.addEnvironment("DB_PROXY_ENDPOINT", pipelineDatabaseEndpoint);
     this._lambda.addEnvironment(
-      "LM_CREDENTIALS_SECRET_NAME",
+      "LM_DB_CREDENTIALS_SECRET_NAME",
       landManagementDatabaseSecretName,
     );
     this._lambda.addEnvironment("LM_DB_PROXY_ENDPOINT", landManagementDatabaseEndpoint);
