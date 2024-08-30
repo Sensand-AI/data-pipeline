@@ -1,6 +1,6 @@
 import { Kysely, PostgresDialect } from 'kysely';
 import { Pool, PoolConfig } from 'pg';
-import { LandManagementDatabase } from './types';
+import { Database, LandManagementDatabase } from './types';
 import { getDbConnection } from '../secret';
 
 declare module 'pg' {
@@ -21,7 +21,7 @@ export type LandManagementK = Kysely<LandManagementDatabase>;
 export const db = new Kysely<LandManagementDatabase>({
   dialect: new PostgresDialect({
     pool: async function () {
-      const connection = await getDbConnection('LAND_MANAGEMENT');
+      const connection = await getDbConnection(Database.LAND_MANAGEMENT);
       const options: PoolConfig = {
         host:  connection.POSTGRES_HOST,
         port: Number(connection.POSTGRES_PORT),

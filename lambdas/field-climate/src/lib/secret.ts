@@ -1,6 +1,7 @@
 import { ZodError, z } from 'zod';
 import { Logger } from '@nestjs/common';
 import { SecretsManager } from 'aws-sdk';
+import { Database } from './database/types';
 
 const zStringAsNumber = z.string().refine((val) => !isNaN(Number(val)));
 
@@ -45,7 +46,7 @@ export async function getDbConnection(db: string) {
   let endpoint: string;
   try {
     if (process.env.ENVIRONMENT === 'development') {
-      if (db === 'LAND_MANAGEMENT') {
+      if (db === Database.LAND_MANAGEMENT) {
         const localEnvironmentDbConnection = {
           POSTGRES_USER: process.env.LM_POSTGRES_USER,
           POSTGRES_PASSWORD: process.env.LM_POSTGRES_PASSWORD,
@@ -58,10 +59,10 @@ export async function getDbConnection(db: string) {
         return DB_CONNECTION_SCHEMA.parse(process.env);
       }
     } else {
-        if (db === 'PIPELINE') {
+        if (db === Database.PIPELINE) {
           secretName = process.env.DB_CREDENTIALS_SECRET_NAME;
           endpoint = process.env.DB_PROXY_ENDPOINT;
-        } else if (db === 'LAND_MANAGEMENT') {
+        } else if (db === Database.LAND_MANAGEMENT) {
           secretName = process.env.LM_DB_CREDENTIALS_SECRET_NAME;
           endpoint = process.env.LM_DB_PROXY_ENDPOINT;
         } else {
