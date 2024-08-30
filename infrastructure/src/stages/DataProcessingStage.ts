@@ -83,6 +83,12 @@ export class DataProcessingStage extends Stage {
         secretName: Fn.importValue(STORAGE_DATABASE_SECRET_NAME_OUTPUT_NAME),
         endpoint: Fn.importValue(STORAGE_DATABASE_PROXY_ENDPOINT_OUTPUT_NAME),
       },
+      landManagementDatabase: {
+        secretArn: Fn.importValue('ExampleAPICredentialsSecretArn'),
+        secretKeyArn: Fn.importValue('ExampleAPICredentialsCustomerManagedKeyKeyArn'),
+        secretName:'ExampleAPICredentials',
+        endpoint: Fn.importValue('ExampleAPIProxyEndpoint'),
+      },
       tags: this.getTags(props.environment),
       env: this.getEnvProps(props),
     });
