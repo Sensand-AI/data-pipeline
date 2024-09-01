@@ -2,18 +2,17 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 import { EventBridgeEvent } from '../types/eventbridge';
 import StationDataSchema from '../schema/station-data.schema.json';
 import SensorDataSchema from '../schema/sensor-data.schema.json';
-import { K } from '../lib/database/db';
+import { PipelineK } from '../lib/database/pipeline-db';
+import { LandManagementK } from '../lib/database/land-management-db';
 import axios from 'axios';
 import { createHmac } from 'crypto';
 import { StationData, SensorData, FormattedSensorData } from './types';
 import Ajv from 'ajv';
-import { SecretsManager } from 'aws-sdk';
 import { format, fromZonedTime} from 'date-fns-tz';
+import { AwsCryptoService } from '../lib/services/aws-crypto.service';
+import { z } from "zod";
 
 const ajv = new Ajv({ allErrors: true });
-
-const TOORADIN_STATION_ID = '0020AFDF';
-const stationIds = [TOORADIN_STATION_ID];
 
 const FIELD_CLIMATE_BASE_URL = 'https://api.fieldclimate.com/v2';
 
@@ -27,96 +26,79 @@ interface RequestOptions {
   };
 }
 
-const environment = process.env.ENVIRONMENT as
-  | 'staging'
-  | 'production'
-  | 'development';
-const ENV_CONFIG = {
-  development: {
-    [TOORADIN_STATION_ID]: {
-      workspaceId: '01904d21-2b10-760c-8d28-7ca9541e514f',
-      propertyId: '019051ed-01a9-7c78-9c77-e720d763418f',
-    },
-  },
-  staging: {
-    [TOORADIN_STATION_ID]: {
-      workspaceId: '018d0aad-cb52-78ec-82e0-8c955c781ea4',
-      propertyId: '018d9a67-e583-7dc6-af3d-9bdb398b0f0b',
-    },
-  },
-  production: {
-    [TOORADIN_STATION_ID]: {
-      workspaceId: "018ff0e4-3f67-70ec-b3a9-05590d85f9e4",
-      propertyId: "018ff130-3d9c-7956-a366-0b3f86f09dfa",
-    },
-  },
-};
-
-const CONFIG = ENV_CONFIG[environment];
-if (!CONFIG) {
-  throw new Error(`Environment ${environment} not supported`);
-}
+const zFieldClimateConnectionConfiguration = z.object({
+  privateApiKey: z.string(),
+  publicApiKey: z.string(),
+});
+type FieldClimateConnectionConfiguration = z.infer<typeof zFieldClimateConnectionConfiguration>;
 
 @Injectable()
 export class EventService {
   private readonly logger = new Logger(EventService.name);
 
-  constructor(@Inject('kysely') private k: K) {}
+  constructor(
+    @Inject('pipelineKysely') 
+    private pipelineK: PipelineK,
+    @Inject('landManagementKysely') 
+    private landManagementK: LandManagementK,
+    private awsCryptoService: AwsCryptoService,
+  ) {}
 
   /**
    * Processes an event from AWS EventBridge
    * @param event
    */
   public async process(event: EventBridgeEvent) {
+    // Recieve event
     if (event.source === 'aws.events') {
-      let PUBLIC_KEY;
-      let PRIVATE_KEY;
+     
 
-      if (environment !== 'development') {
-        const secretsManager = new SecretsManager();
+      // Get devices
+      const devices = await this.landManagementK
+        .selectFrom('public.device')
+        .innerJoin('public.property', (j) =>
+          j
+            .onRef('public.property.id', '=', 'public.device.property_id')
+            .on('public.property.status', '=', 'ENABLED'),
+        )
+        .select([
+          'public.device.id',
+          'public.device.device_id',
+          'public.device.connection_configuration',
+          'public.device.property_id',
+          'public.property.workspace_id',
+        ])
+        .where('public.device.provider', '=', 'FIELD_CLIMATE')
+        .distinctOn(['public.device.created_time', 'public.device.device_id'])
+        .orderBy('public.device.created_time', 'desc')
+        .execute();
+        
 
-        const publicSecretArn = process.env.FIELD_CLIMATE_PUBLIC_KEY_ARN;
-        if (!publicSecretArn) {
-          throw new Error('Secret ARN not provided in environment variables');
-        }
-        const publicSecret = await secretsManager
-          .getSecretValue({ SecretId: publicSecretArn })
-          .promise();
-        PUBLIC_KEY = publicSecret.SecretString;
-
-        const privateSecretArn = process.env.FIELD_CLIMATE_PRIVATE_KEY_ARN;
-        if (!privateSecretArn) {
-          throw new Error('Secret ARN not provided in environment variables');
-        }
-
-        const privateSecret = await secretsManager
-          .getSecretValue({ SecretId: privateSecretArn })
-          .promise();
-        PRIVATE_KEY = privateSecret.SecretString;
-      } else {
-        PUBLIC_KEY = process.env.FIELD_CLIMATE_PUBLIC_KEY;
-        PRIVATE_KEY = process.env.FIELD_CLIMATE_PRIVATE_KEY;
+      if (!devices) {
+        throw new Error('No devices found');
       }
 
-      for (const station in stationIds) {
-        const STATION_ID = stationIds[station];
-
-        const { workspaceId, propertyId } = CONFIG[STATION_ID] || {};
-        if (!workspaceId || !propertyId) {
-          throw new Error(
-            `WorkspaceId or PropertyId not found for deviceId: ${STATION_ID}`,
-          );
+      for (const device of devices) {
+        const connectionConfiguration: FieldClimateConnectionConfiguration = device.connection_configuration;
+        if (
+          !connectionConfiguration ||
+          !zFieldClimateConnectionConfiguration.parse(connectionConfiguration)
+        ) {
+          this.logger.error('Invalid connection configuration');
+          continue;
         }
-
+        const PUBLIC_KEY = await this.awsCryptoService.decrypt(connectionConfiguration.publicApiKey);
+        const PRIVATE_KEY = await this.awsCryptoService.decrypt(connectionConfiguration.privateApiKey);
+      
         // Get latest record from DB
-        const latestRecord = await this.getLastRecord(STATION_ID);
+        const latestRecord = await this.getLastRecord(device.device_id);
 
         const date = new Date().toUTCString();
 
         const method = 'GET';
-        const path = `/station/${STATION_ID}`;
+        const path = `/station/${device.device_id}`;
 
-        const signature = this.generateHMACSignature(
+         const signature = this.generateHMACSignature(
           method,
           path,
           date,
@@ -134,12 +116,13 @@ export class EventService {
 
         const stationData: StationData = await this.retrieveStationData(
           requestOptions,
-          STATION_ID,
+          device.device_id,
         );
-        this.validateStationDataPayload(stationData);
-
-
         if (!stationData) continue;
+        
+        const validPayload = this.validateStationDataPayload(stationData);
+
+        if (!validPayload) continue;
 
         let currentTs = undefined;
         let previousTs = undefined;
@@ -157,7 +140,7 @@ export class EventService {
         ) {
           // Get sensor data
           const method = 'POST';
-          const path = `/data/${STATION_ID}/raw/last/1`;
+          const path = `/data/${device.device_id}/raw/last/1`;
           const signature = this.generateHMACSignature(
             method,
             path,
@@ -176,8 +159,11 @@ export class EventService {
 
           const sensordata: SensorData = await this.retrieveStationData(
             requestOptions,
-            STATION_ID,
+            device.id,
           );
+
+          if (!sensordata) continue;
+
           this.validateSensorDataPayload(sensordata);
 
           const formattedSensorData = this.formatSensorData(sensordata);
@@ -188,12 +174,12 @@ export class EventService {
           const ts = fromZonedTime(new Date(stationData.dates.last_communication), stationData.position.timezoneCode);
           const formattedDate = format(ts, 'yyyy-MM-dd HH:mm:ss');
           
-          await this.k
+          await this.pipelineK
             .insertInto('partman.device_data')
             .values({
-              workspace_id: workspaceId as string,
-              property_id: propertyId as string,
-              device_id: TOORADIN_STATION_ID,
+              workspace_id: device.workspace_id as string,
+              property_id: device.property_id as string,
+              device_id: device.device_id,
               ts: new Date(formattedDate),
               reading: JSON.stringify(stationData),
               source: 'FieldClimate',
@@ -204,6 +190,7 @@ export class EventService {
             .execute();
         }
       }
+
     } else {
       // Based on event bus rules, we should never get here
       throw new Error(
@@ -255,7 +242,7 @@ export class EventService {
       })
       .catch((error) => {
         this.logger.error({
-          message: 'Unable to retrieve station data',
+          message: 'Unable to retrieve sensor data',
           stationId,
           error,
         });
@@ -264,7 +251,7 @@ export class EventService {
   }
 
   private async getLastRecord(stationId: string) {
-    return await this.k
+    return await this.pipelineK
       .selectFrom('partman.device_data')
       .selectAll()
       .where('device_id', '=', stationId)
@@ -281,13 +268,14 @@ export class EventService {
         message: 'Valid event',
         payload: data,
       });
+      return true;
     } else {
       this.logger.error({
         message: 'Invalid event',
         payload: data,
         errors: validate.errors,
       });
-      throw new Error('Invalid event');
+      return false;
     }
   }
 
