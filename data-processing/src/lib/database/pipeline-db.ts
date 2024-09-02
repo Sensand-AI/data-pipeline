@@ -1,6 +1,6 @@
 import { Kysely, PostgresDialect } from "kysely";
 import { Pool, PoolConfig } from "pg";
-import { PipelineDatabase } from "./types";
+import { Database, PipelineDatabase } from "./types";
 import { getDbConnection } from "../secret";
 
 declare module "pg" {
@@ -21,7 +21,7 @@ export type PipelineK = Kysely<PipelineDatabase>;
 export const db = new Kysely<PipelineDatabase>({
   dialect: new PostgresDialect({
     pool: async function () {
-      const connection = await getDbConnection('PIPELINE');
+      const connection = await getDbConnection(Database.PIPELINE);
       const options: PoolConfig = {
         host: connection.POSTGRES_HOST,
         port: Number(connection.POSTGRES_PORT),
