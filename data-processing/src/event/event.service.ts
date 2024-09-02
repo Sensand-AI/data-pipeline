@@ -46,8 +46,6 @@ export class EventService {
         ])
         .where('public.device.device_id', '=', event.detail.deviceId)
         .executeTakeFirst();
-      
-      this.logger.log(device);
 
       if (!device) {
         throw new Error(
