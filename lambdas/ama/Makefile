@@ -63,6 +63,22 @@ deploy-staging:
 		--image-uri $(REPOSITORY)/$(IMAGE_NAME):latest \
 		--region us-east-1
 
+## push-production: Push the Docker image to ECR (production)
+push-production:
+	docker build -f ./ama.Dockerfile -t $(IMAGE_NAME) .
+	docker tag $(IMAGE_NAME):latest 914193799137.dkr.ecr.us-east-1.amazonaws.com/$(IMAGE_NAME):latest
+	aws-vault exec senprod -- aws ecr get-login-password --region us-east-1 | \
+        docker login --username AWS --password-stdin 914193799137.dkr.ecr.us-east-1.amazonaws.com
+
+	docker push 914193799137.dkr.ecr.us-east-1.amazonaws.com/$(IMAGE_NAME):latest
+
+## deploy-production: Deploy the Docker image to AWS Lambda (production)
+deploy-production:
+	aws-vault exec senprod -- aws lambda update-function-code \
+		--function-name DataQuerying \
+		--image-uri 914193799137.dkr.ecr.us-east-1.amazonaws.com/$(IMAGE_NAME):latest \
+		--region us-east-1
+
 ## help: Show a list of commands
 help : Makefile
 	@echo "Usage:"
