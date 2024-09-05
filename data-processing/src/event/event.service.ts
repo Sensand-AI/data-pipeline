@@ -30,7 +30,7 @@ export class EventService {
       this.validateEventNNNCo(event);
 
       // Get device
-      const device = await this.landManagementK
+      const devices = await this.landManagementK
         .selectFrom('public.device')
         .innerJoin('public.property', (j) =>
           j
@@ -45,28 +45,33 @@ export class EventService {
           'public.property.workspace_id',
         ])
         .where('public.device.device_id', '=', event.detail.deviceId)
-        .executeTakeFirst();
+        .distinctOn('public.device.property_id')
+        .execute();
 
-      if (!device) {
+      if (!devices) {
         throw new Error(
           `Could not find device: ${event.detail.deviceId}`,
         );
       }
 
-      await this.pipelineK
-        .insertInto("partman.device_data")
-        .values({
-          workspace_id: device.workspace_id as string,
-          property_id: device.property_id as string,
-          device_id: event.detail.deviceId,
-          ts: new Date(event.detail.ts),
-          reading: JSON.stringify(event.detail),
-          source: event.source,
-          name: event.detail.deviceName,
-          type: event.detail.deviceType,
-        })
-        .returningAll()
-        .execute();
+      for (const device of devices) {
+
+        await this.pipelineK
+          .insertInto("partman.device_data")
+          .values({
+            workspace_id: device.workspace_id as string,
+            property_id: device.property_id as string,
+            device_id: event.detail.deviceId,
+            ts: new Date(event.detail.ts),
+            reading: JSON.stringify(event.detail),
+            source: event.source,
+            name: event.detail.deviceName,
+            type: event.detail.deviceType,
+          })
+          .returningAll()
+          .execute();
+      }
+
     } else {
       // Based on event bus rules, we should never get here
       throw new Error(
