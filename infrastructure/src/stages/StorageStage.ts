@@ -1,12 +1,12 @@
-import path from "path";
 import { AppConfig } from "@sensand/infrastructure/lib/utils/getConfig";
 import { Fn, Stage, StageProps } from "aws-cdk-lib";
 import { Construct } from "constructs";
-import { DATA_PROCESSING_LAMBDA_SECURITY_GROUP_ID_OUTPUT_NAME } from "./DataProcessingStage";
+import path from "path";
+import RdsStack from "../stacks/storage/RdsStack";
+import { DATA_PROCESSING_LAMBDA_SECURITY_GROUP_ID_OUTPUT_NAME, NOTEBOOK_LAMBDA_SECURITY_GROUP_ID_OUTPUT_NAME } from "./DataProcessingStage";
+import { FIELD_CLIMATE_LAMBDA_SECURITY_GROUP_ID_OUTPUT_NAME } from "./FieldClimateStage";
 import { DATA_QUERYING_LAMBDA_SECURITY_GROUP_ID_OUTPUT_NAME } from "./QueryingStage";
 import { VECTOR_DATA_UPLOADER_LAMBDA_SECURITY_GROUP_ID_OUTPUT_NAME } from "./VectorDataUploaderStage";
-import { FIELD_CLIMATE_LAMBDA_SECURITY_GROUP_ID_OUTPUT_NAME } from "./FieldClimateStage";
-import RdsStack from "../stacks/storage/RdsStack";
 
 export const SERVICE_NAME = "storage";
 const DATBASE_CODE_PATH = path.join(__dirname, "..", "..", "..", "database");
@@ -42,6 +42,9 @@ export class StorageStage extends Stage {
               ),
               Fn.importValue(
                 FIELD_CLIMATE_LAMBDA_SECURITY_GROUP_ID_OUTPUT_NAME,
+              ),
+              Fn.importValue(
+                NOTEBOOK_LAMBDA_SECURITY_GROUP_ID_OUTPUT_NAME
               )
             ]
           : [
@@ -56,6 +59,9 @@ export class StorageStage extends Stage {
               ),
               Fn.importValue(
                 FIELD_CLIMATE_LAMBDA_SECURITY_GROUP_ID_OUTPUT_NAME,
+              ),
+              Fn.importValue(
+                NOTEBOOK_LAMBDA_SECURITY_GROUP_ID_OUTPUT_NAME
               )
             ],
       databaseCodePath: DATBASE_CODE_PATH,

@@ -1,6 +1,9 @@
 import { AppConfig } from "@sensand/infrastructure/lib/utils/getConfig";
 import { Fn, Stage, StageProps } from "aws-cdk-lib";
 import { Construct } from "constructs";
+import DatadogApiKeySecretStack from "../stacks/common/DatadogApiKeySecretStack";
+import EcrStack from "../stacks/common/EcrStack";
+import { LambdaStack } from "../stacks/data-processing/LambdaStack";
 import { INGESTION_EVENT_BUS_ARN_OUTPUT_NAME } from "./IngestionStage";
 import {
   STORAGE_DATABASE_PROXY_ENDPOINT_OUTPUT_NAME,
@@ -8,9 +11,6 @@ import {
   STORAGE_DATABASE_SECRET_KEY_ARN_OUTPUT_NAME,
   STORAGE_DATABASE_SECRET_NAME_OUTPUT_NAME,
 } from "./StorageStage";
-import DatadogApiKeySecretStack from "../stacks/common/DatadogApiKeySecretStack";
-import EcrStack from "../stacks/common/EcrStack";
-import { LambdaStack } from "../stacks/data-processing/LambdaStack";
 
 export const SERVICE_NAME = "data-processing";
 export const LAMBDA_FUNCTION_NAME = "DataProcessing";
@@ -18,6 +18,7 @@ export const ECR_REPOSITORY_ARN_OUTPUT_NAME =
   "DataProcessing:Ecr:RepositoryArn";
 export const DATA_PROCESSING_LAMBDA_SECURITY_GROUP_ID_OUTPUT_NAME =
   "DataProcessing:Lambda:SecurityGroupId";
+export const NOTEBOOK_LAMBDA_SECURITY_GROUP_ID_OUTPUT_NAME = "NotebookExecutorStackLambdaSecurityGroupId"
 
 // NOTE: Currently we are dealing with only one event source/detail type
 // If we add multiple event sources or detail types, we can refactor this
