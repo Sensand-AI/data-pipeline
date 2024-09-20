@@ -149,8 +149,7 @@
           },
           "required": ["vals", "sum", "time_start"]
         }
-      },
-      "required": ["airTemp", "rh", "solarRadiation", "rain_last", "rain1h", "windSpeed", "battery", "solarPanel", "lw", "time", "rain7d", "rain2d", "rain48h", "rain24h", "rainCurrentDay"]
+      }
     },
     "networking": {
       "type": "object",
@@ -202,6 +201,5 @@
       },
       "required": ["AnimalProduction", "Forecast", "models"]
     }
-  },
-  "required": ["rights", "info", "note", "dates", "config", "position", "meta", "networking", "warnings", "licenses"]
+  }
 }
