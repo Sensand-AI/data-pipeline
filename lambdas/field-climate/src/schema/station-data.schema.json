@@ -201,5 +201,6 @@
       },
       "required": ["AnimalProduction", "Forecast", "models"]
     }
-  }
+  },
+  "required": ["rights", "info", "note", "dates", "config", "position", "meta", "networking", "warnings", "licenses"]
 }
