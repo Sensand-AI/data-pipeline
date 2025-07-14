@@ -10,10 +10,14 @@
 */
 
 SELECT DISTINCT
-    device_id, name, type, source, max(ts) as last_updated
+    device_id, 
+    reading->>'deviceName' as name, 
+    reading->>'deviceType' as type, 
+    reading->'network'->>'source' as source, 
+    max(ts) as last_updated
 FROM
     partman.device_data
 WHERE
     property_id = %(propertyId)s
 GROUP BY
-    device_id, name, type, source;
+    device_id, reading->>'deviceName', reading->>'deviceType', reading->'network'->>'source';
